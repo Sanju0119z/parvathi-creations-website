@@ -2725,14 +2725,14 @@
             selectedDesignFiles = [];
             let savedUrls = design.image_urls;
             if (typeof savedUrls === "string") { try { savedUrls = JSON.parse(savedUrls); } catch (_) { savedUrls = []; } }
-            selectedExistingImageUrls = Array.isArray(savedUrls) ? savedUrls.filter(url => typeof url === "string" && /^https?:\\/\\//i.test(url)) : [];
+            selectedExistingImageUrls = Array.isArray(savedUrls) ? savedUrls.filter(url => typeof url === "string" && (url.startsWith("https://") || url.startsWith("http://"))) : [];
             if (design.image_url && !selectedExistingImageUrls.includes(design.image_url)) selectedExistingImageUrls.unshift(design.image_url);
             selectedCoverExistingUrl = design.image_url || selectedExistingImageUrls[0] || "";
             selectedCoverIndex = 0;
             renderSelectedDesignPhotos();
             if (design.image_url) {
                 previewImage.src = design.image_url;
-                imagePreview.style.display = "block";
+                imagePreview.style.display = selectedExistingImageUrls.length ? "none" : "block";
             } else {
                 imagePreview.style.display = "none";
             }
