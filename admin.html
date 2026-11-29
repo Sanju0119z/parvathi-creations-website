@@ -1555,19 +1555,20 @@
         logoutBtn.addEventListener(
             "click",
             async function() {
-
+                logoutBtn.disabled = true;
+                logoutBtn.textContent = "Logging out...";
                 try {
-
-                    await supabaseClient.auth.signOut();
-
+                    const { error } = await supabaseClient.auth.signOut({ scope: "local" });
+                    if (error) throw error;
+                    showLogin();
+                    clearMessage(loginMessage);
                 } catch (error) {
-
-                    console.error(error);
-
+                    console.error("Admin logout failed:", error);
+                    showMessage(adminMessage, "Could not log out. Please check your connection and try again.", "error");
+                } finally {
+                    logoutBtn.disabled = false;
+                    logoutBtn.textContent = "Logout";
                 }
-
-                showLogin();
-
             }
         );
 
@@ -1576,87 +1577,66 @@
            SESSION CHECK
            ========================================= */
 
-        async function checkLogin() {
-
-            try {
-
-                const {
-                    data: {
-                        session
-                    }
-                } =
-                await supabaseClient.auth.getSession();
-
-                if (session) {
-
-                    showAdmin(session);
-
-                } else {
-
-                    showLogin();
-
-                }
-
-            } catch (error) {
-
-                console.error(error);
-
-                showLogin();
-
-            }
-
-        }
-
-
-        supabaseClient.auth.onAuthStateChange(
-            function(event, session) {
-
-                if (session) {
-
-                    showAdmin(session);
-
-                } else {
-
-                    showLogin();
-
-                }
-
-            }
-        );
-
+        // Auth callbacks are kept short. Supabase recommends deferring other
+        // Supabase calls until after the callback has returned.
+        let activeAdminUserId = null;
+        let adminLoadPromise = null;
+        let adminViewVersion = 0;
 
         function showLogin() {
-
+            adminViewVersion += 1;
+            activeAdminUserId = null;
+            adminLoadPromise = null;
             loginSection.classList.remove("hidden");
-
             adminSection.classList.add("hidden");
-
             headerActions.classList.add("hidden");
-
         }
 
-
         async function showAdmin(session) {
-
             const userId = session && session.user && session.user.id;
             if (!userId || !ADMIN_USER_IDS.has(userId)) {
-                try { await supabaseClient.auth.signOut(); } catch (error) { console.warn("Could not clear an unauthorized admin session.", error); }
                 showLogin();
+                try {
+                    const { error } = await supabaseClient.auth.signOut({ scope: "local" });
+                    if (error) console.warn("Could not clear an unauthorized admin session.", error);
+                } catch (error) {
+                    console.warn("Could not clear an unauthorized admin session.", error);
+                }
                 showMessage(loginMessage, "This account is not approved for Parvathi Creations admin access. Please use the owner or boutique manager account.", "error");
                 return;
             }
 
+            // Avoid duplicate dashboard queries when INITIAL_SESSION, getSession,
+            // or TOKEN_REFRESHED events arrive close together.
+            if (activeAdminUserId === userId && adminLoadPromise) {
+                await adminLoadPromise;
+                return;
+            }
+            if (activeAdminUserId === userId && !adminLoadPromise) return;
+
+            activeAdminUserId = userId;
+            const viewVersion = ++adminViewVersion;
             loginSection.classList.add("hidden");
-
             adminSection.classList.remove("hidden");
-
             headerActions.classList.remove("hidden");
 
-            await loadDesigns();
-            await loadCustomerInterestDashboard();
+            adminLoadPromise = (async function () {
+                await Promise.all([loadDesigns(), loadCustomerInterestDashboard()]);
+            })();
 
+            try {
+                await adminLoadPromise;
+            } finally {
+                if (viewVersion === adminViewVersion) adminLoadPromise = null;
+            }
         }
 
+        supabaseClient.auth.onAuthStateChange(function (event, session) {
+            window.setTimeout(function () {
+                if (session) showAdmin(session);
+                else showLogin();
+            }, 0);
+        });
 
         /* =========================================
            IMAGE PREVIEW
@@ -2971,7 +2951,8 @@
            START
            ========================================= */
 
-        checkLogin();
+        // onAuthStateChange emits INITIAL_SESSION after the client is ready.
+        // Using one auth entry point prevents duplicate startup loads.
 
     </script>
 
