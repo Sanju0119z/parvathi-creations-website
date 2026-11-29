@@ -23,7 +23,8 @@
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="style.css?v=20261129-3">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,400;0,500;0,600;1,400;1,500&display=swap">
+  <link rel="stylesheet" href="style.css?v=20261129-4">
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -49,6 +50,7 @@
   </script>
 </head>
 <body>
+  <a class="skip-link" href="#mainContent">Skip to content</a>
   <div id="languageWelcome" class="language-welcome" role="dialog" aria-modal="true" aria-labelledby="languageWelcomeTitle" hidden>
     <div class="language-welcome-card">
       <p class="language-welcome-kicker">PARVATHI CREATIONS</p>
@@ -80,7 +82,7 @@
     <a class="header-cta" href="#contact">Enquire <span>↗</span></a>
   </header>
 
-  <main>
+  <main id="mainContent">
     <section class="hero" id="home">
       <div class="hero-slider is-single" id="heroSlider" role="region" aria-label="Parvathi Creations featured designs">
         <a class="hero-slide-link" href="#collection" aria-label="Explore this design in the collection">
@@ -145,6 +147,25 @@
     <section class="contact-band" id="contact"><p class="eyebrow" data-en="YOUR IDEA, OUR CRAFT" data-te="మీ ఆలోచన — మా కళ" data-hi="आपका विचार, हमारी कला">YOUR IDEA, OUR CRAFT</p><h2>Have something<br><em>in mind?</em></h2><p>Share your inspiration with us. Let's talk about your design.</p><a class="button button-light" href="https://wa.me/919550766784?text=Hello%20Parvathi%20Creations%2C%20I%27d%20like%20to%20enquire%20about%20a%20custom%20order.">Chat with us on WhatsApp <span>↗</span></a></section>
   </main>
 
+    <section class="footer-map" aria-labelledby="footerMapTitle">
+      <div class="footer-map-heading">
+        <p class="eyebrow" data-en="FIND US" data-te="మమ్మల్ని కనుగొనండి" data-hi="हमें यहाँ पाएँ">FIND US</p>
+        <h2 id="footerMapTitle" data-en="Around Yamjal" data-te="యాంజాల్ పరిసరాలు" data-hi="यमजल के आसपास">Around Yamjal</h2>
+        <p data-en="The map points to the Yamjal area. Contact us for the exact boutique location before visiting." data-te="ఈ మ్యాప్ యాంజాల్ ప్రాంతాన్ని చూపిస్తుంది. రావడానికి ముందు బుటిక్ ఖచ్చితమైన చిరునామా కోసం మమ్మల్ని సంప్రదించండి." data-hi="यह नक्शा यमजल क्षेत्र दिखाता है। आने से पहले बुटीक का सटीक पता जानने के लिए हमसे संपर्क करें।">The map points to the Yamjal area. Contact us for the exact boutique location before visiting.</p>
+      </div>
+      <div class="footer-map-frame">
+        <iframe
+          title="Map of Yamjal, Telangana near Parvathi Creations"
+          src="https://www.google.com/maps?q=Yamjal%2C%20Telangana%2C%20India&amp;output=embed"
+          loading="lazy"
+          referrerpolicy="no-referrer-when-downgrade"
+          allowfullscreen>
+        </iframe>
+      </div>
+      <a class="footer-map-directions" href="https://www.google.com/maps/search/?api=1&amp;query=Parvathi%20Creations%2C%20Yamjal%2C%20Telangana" target="_blank" rel="noopener noreferrer">
+        <span data-en="Open map and directions" data-te="మ్యాప్ మరియు దిశలను తెరవండి" data-hi="नक्शा और रास्ता खोलें">Open map and directions</span> ↗
+      </a>
+    </section>
   <footer class="site-footer">
     <a class="footer-brand" href="#home"><img src="IMG_20260731_155520.jpg" alt="Parvathi Creations logo"></a>
     <p data-en="Where every stitch tells a story." data-te="ప్రతి కుట్టులో ఒక కథ ఉంటుంది." data-hi="हर सिलाई एक कहानी कहती है।">Where every stitch tells a story.</p>
@@ -165,14 +186,14 @@
       ];
       function loadSiteScripts() {
         var categories = document.createElement("script");
-        categories.src = "categories.js?v=20261129-2";
+        categories.src = "categories.js?v=20261129-3";
         categories.onload = loadGallery;
         categories.onerror = loadGallery;
         document.body.appendChild(categories);
       }
       function loadGallery() {
         var app = document.createElement("script");
-        app.src = "script.js?v=20261129-2";
+        app.src = "script.js?v=20261129-3";
         document.body.appendChild(app);
       }
       function loadSdk(i) {
