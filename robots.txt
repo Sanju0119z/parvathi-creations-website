@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://sanju0119z.github.io/parvathi-creations-website/sitemap.xml
