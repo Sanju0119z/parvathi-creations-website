@@ -909,6 +909,30 @@ const pcTranslations = {
   hi: { home:"होम", collection:"कलेक्शन", craft:"हमारी कला", services:"सेवाएँ", contact:"संपर्क", enquire:"पूछताछ", language:"🌐 भाषा", all:"सभी डिज़ाइन", maggam:"मग्गम वर्क", computer:"कंप्यूटर कढ़ाई", blouse:"ब्लाउज़ डिज़ाइन", designerBlouses:"डिज़ाइनर ब्लाउज़", custom:"कस्टम डिज़ाइन", designer:"डिज़ाइनर वियर", frocks:"फ्रॉक", lehenga:"डिज़ाइनर लहंगे", bridal:"शादी के कपड़े", kids:"बच्चों के कपड़े", saree:"साड़ी टैसल", search:"डिज़ाइन खोजें", sortNewest:"नए पहले", sortOldest:"पुराने पहले", sortName:"नाम के अनुसार", featured:"★ केवल विशेष डिज़ाइन", sectionCollection:"01 — कलेक्शन", sectionServices:"02 — हमारी सेवाएँ", heroEyebrow:"पार्वती क्रिएशन्स · तेलंगाना", heroTitle:"आपकी पसंद के अनुसार परंपरा।", heroDescription:"यादगार पलों के लिए सावधानी से की गई सिलाई, बारीक कढ़ाई और खास अवसरों के कपड़े।", explore:"कलेक्शन देखें", heroNote:"सावधानी से बनाया, प्यार से पूरा किया।", collectionEyebrow:"हर अवसर के लिए कुछ खास", collectionTitle:"अपना पसंदीदा डिज़ाइन चुनें।", collectionDescription:"रोज़मर्रा की सुंदरता से लेकर शादी के खास कपड़ों तक, अपनी शैली से प्रेरित डिज़ाइन देखें।", photoDisclaimer:"सिलाई शुरू करने से पहले हर कस्टम ऑर्डर पर आपसे चर्चा की जाती है।", craftEyebrow:"खूबसूरती बारीकियों में है", craftTitle:"हाथों से बनाया। आपके लिए।", craftDescription:"नाज़ुक धागे के काम से लेकर अच्छी तरह तैयार ब्लाउज़ तक, हम आपके विचारों को आकार देते हैं।", craftCta:"आइए, मिलकर कुछ खास बनाएँ", servicesEyebrow:"हमारी सेवाएँ", servicesTitle:"हर बारीकी पर ध्यान।", servicesDescription:"अपनी पसंद बताएँ। हम सही फिट, फिनिश और अवसर के अनुसार विवरण चुनने में मदद करेंगे।", contactEyebrow:"आपका विचार, हमारी कला", contactTitle:"क्या आपके मन में कोई डिज़ाइन है?", contactDescription:"अपनी पसंद की तस्वीर या प्रेरणा साझा करें। आइए, आपके डिज़ाइन पर बात करें।", whatsapp:"WhatsApp पर बात करें", footerStory:"हर सिलाई एक कहानी कहती है।", instagram:"इंस्टाग्राम", youtube:"YouTube", owner:"मालिक लॉगिन", visitBoutique:"हमारे बुटीक आएँ", welcomeTitle:"अपनी भाषा चुनें", welcomeCopy:"इस वेबसाइट पर उपयोग करने के लिए अपनी पसंदीदा भाषा चुनें।", welcomeNote:"आप पेज के ऊपर से कभी भी भाषा बदल सकते हैं।", footerCollection:"कलेक्शन", footerServices:"सेवाएँ", footerContact:"संपर्क", footerCopyright:"प्यार और सावधानी से बनाया गया।", galleryFilterLabel:"श्रेणी के अनुसार डिज़ाइन फ़िल्टर करें", gallerySortLabel:"डिज़ाइन क्रमबद्ध करें", service1:"मग्गम वर्क और हाथ की कढ़ाई", service2:"कंप्यूटर कढ़ाई", service3:"ब्लाउज़ सिलाई और कस्टम डिज़ाइन", service4:"शादी के कपड़े, लहंगे और खास परिधान", service5:"फ्रॉक, बच्चों के कपड़े और सलवार सिलाई", service6:"साड़ी टैसल और फिनिशिंग" }
 };
 
+const pcRichHeadingHtml = {
+  en: {
+    heroTitle: "Tradition, tailored<br>to <em>you.</em>",
+    collectionTitle: "Find your <em>favourite.</em>",
+    craftTitle: "Made by hand.<br>Made for <em>you.</em>",
+    servicesTitle: "Every detail,<br><em>considered.</em>",
+    contactTitle: "Have something<br><em>in mind?</em>"
+  },
+  te: {
+    heroTitle: "మీ అభిరుచికి తగ్గ<br><em>సంప్రదాయ శైలి.</em>",
+    collectionTitle: "మీకు నచ్చిన <em>డిజైన్‌ను ఎంచుకోండి.</em>",
+    craftTitle: "చేతితో తయారు చేసినవి.<br><em>మీకోసమే.</em>",
+    servicesTitle: "ప్రతి వివరానికీ<br><em>ప్రత్యేక శ్రద్ధ.</em>",
+    contactTitle: "మీ మనసులో ఏదైనా<br><em>డిజైన్ ఉందా?</em>"
+  },
+  hi: {
+    heroTitle: "आपकी पसंद के अनुसार<br><em>परंपरा।</em>",
+    collectionTitle: "अपना <em>पसंदीदा डिज़ाइन चुनें।</em>",
+    craftTitle: "हाथों से बनाया।<br><em>आपके लिए।</em>",
+    servicesTitle: "हर बारीकी पर<br><em>ध्यान।</em>",
+    contactTitle: "क्या आपके मन में<br><em>कोई डिज़ाइन है?</em>"
+  }
+};
+
 const pcStaticTranslations = [
   [".hero-copy .eyebrow","heroEyebrow"],[".hero-copy h1","heroTitle"],[".hero-description","heroDescription"],[".hero-copy .button-dark span:first-child","explore"],[".hero-note","heroNote"],
   [".collection .section-topline .eyebrow","collectionEyebrow"],[".collection .section-index","sectionCollection"],[".services .section-index","sectionServices"],[".collection .section-heading-row h2","collectionTitle"],[".collection .section-heading-row > p","collectionDescription"],[".photo-disclaimer","photoDisclaimer"],
@@ -950,8 +974,9 @@ window.changeLanguage = function (language) {
         const star = element.querySelector(".tiny-star");
         element.textContent = t[pair[1]];
         if (star) element.prepend(star);
-      } else if (pair[1] === "heroTitle" || pair[1] === "craftTitle" || pair[1] === "servicesTitle" || pair[1] === "contactTitle") {
-        element.textContent = t[pair[1]];
+      } else if (pair[1] === "heroTitle" || pair[1] === "collectionTitle" || pair[1] === "craftTitle" || pair[1] === "servicesTitle" || pair[1] === "contactTitle") {
+        const richHeading = pcRichHeadingHtml[language] && pcRichHeadingHtml[language][pair[1]];
+        element.innerHTML = richHeading || t[pair[1]];
       } else {
         const child = element.querySelector("span");
         if (child && ["explore","craftCta","whatsapp"].includes(pair[1])) child.textContent = t[pair[1]];

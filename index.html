@@ -7,7 +7,7 @@
   <meta name="description" content="Parvathi Creations — custom blouses, maggam work, embroidery, bridal wear, frocks and handcrafted tailoring in Telangana.">
   <title>Parvathi Creations | Thoughtfully Made, Beautifully Yours</title>
   <link rel="preconnect" href="https://ydhqjkyzbbooolaugydk.supabase.co">
-  <link rel="stylesheet" href="style.css?v=20261129-1">
+  <link rel="stylesheet" href="style.css?v=20261129-2">
 </head>
 <body>
   <div id="languageWelcome" class="language-welcome" role="dialog" aria-modal="true" aria-labelledby="languageWelcomeTitle" hidden>
@@ -117,19 +117,19 @@
     // Try a backup CDN if the primary Supabase SDK cannot load.
     (function () {
       var sources = [
-        "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.117.2/dist/umd/supabase.js",
-        "https://unpkg.com/@supabase/supabase-js@2/dist/umd/supabase.js"
+        "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js",
+        "https://unpkg.com/@supabase/supabase-js@2.119.2/dist/umd/supabase.js"
       ];
       function loadSiteScripts() {
         var categories = document.createElement("script");
-        categories.src = "categories.js?v=20261129-1";
+        categories.src = "categories.js?v=20261129-2";
         categories.onload = loadGallery;
         categories.onerror = loadGallery;
         document.body.appendChild(categories);
       }
       function loadGallery() {
         var app = document.createElement("script");
-        app.src = "script.js?v=20261129-1";
+        app.src = "script.js?v=20261129-2";
         document.body.appendChild(app);
       }
       function loadSdk(i) {

@@ -10,9 +10,9 @@
 
     <title>Parvathi Creations - Admin</title>
 
-    <link rel="stylesheet" href="style.css?v=20261129-1">
+    <link rel="stylesheet" href="style.css?v=20261129-2">
 
-    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" onerror="this.onerror=null;this.src='https://unpkg.com/@supabase/supabase-js@2/dist/umd/supabase.js'"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js" onerror="this.onerror=null;this.src='https://unpkg.com/@supabase/supabase-js@2.119.2/dist/umd/supabase.js'"></script>
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/cropperjs@1.6.2/dist/cropper.min.css">
     <script src="https://cdn.jsdelivr.net/npm/cropperjs@1.6.2/dist/cropper.min.js"></script>
 
@@ -1313,6 +1313,12 @@
         const SUPABASE_KEY =
             "sb_publishable_uAy9Zv6zXK_cVFFGJfOxKQ_I1aRhJMs";
 
+        // Only the two verified boutique owner accounts can open the admin dashboard.
+        const ADMIN_USER_IDS = new Set([
+            "350e07e1-28be-4a67-8db5-2243a2dc4812",
+            "cf33eceb-4a0f-448b-8ab6-99d3b8bd777c"
+        ]);
+
         const supabaseClient =
             window.supabase.createClient(
                 SUPABASE_URL,
@@ -1518,7 +1524,7 @@
                         );
                     }
 
-                    showAdmin();
+                    showAdmin(data.session);
 
                 } catch (error) {
 
@@ -1583,7 +1589,7 @@
 
                 if (session) {
 
-                    showAdmin();
+                    showAdmin(session);
 
                 } else {
 
@@ -1607,7 +1613,7 @@
 
                 if (session) {
 
-                    showAdmin();
+                    showAdmin(session);
 
                 } else {
 
@@ -1630,7 +1636,15 @@
         }
 
 
-        async function showAdmin() {
+        async function showAdmin(session) {
+
+            const userId = session && session.user && session.user.id;
+            if (!userId || !ADMIN_USER_IDS.has(userId)) {
+                try { await supabaseClient.auth.signOut(); } catch (error) { console.warn("Could not clear an unauthorized admin session.", error); }
+                showLogin();
+                showMessage(loginMessage, "This account is not approved for Parvathi Creations admin access. Please use the owner or boutique manager account.", "error");
+                return;
+            }
 
             loginSection.classList.add("hidden");
 
