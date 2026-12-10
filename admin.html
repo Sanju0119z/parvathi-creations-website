@@ -10,11 +10,11 @@
 
     <title>Parvathi Creations - Admin</title>
 
-    <link rel="stylesheet" href="style.css?v=20261210-1">
+    <link rel="stylesheet" href="style.css?v=20261210-6">
 
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js" onerror="this.onerror=null;this.src='https://unpkg.com/@supabase/supabase-js@2.119.2/dist/umd/supabase.js'"></script>
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/cropperjs@1.6.2/dist/cropper.min.css">
-    <script src="https://cdn.jsdelivr.net/npm/cropperjs@1.6.2/dist/cropper.min.js"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/cropperjs@1.6.2/dist/cropper.min.css" onerror="this.onerror=null;this.href='https://unpkg.com/cropperjs@1.6.2/dist/cropper.min.css'">
+    <script src="https://cdn.jsdelivr.net/npm/cropperjs@1.6.2/dist/cropper.min.js" onerror="this.onerror=null;this.src='https://unpkg.com/cropperjs@1.6.2/dist/cropper.min.js'"></script>
 
     <style>
         /* =========================================
@@ -958,63 +958,19 @@
                                 id="designCategory"
                                 required
                             >
-
-                                <option value="">
-                                    Select Category
-                                </option>
-
-                                <option value="Tailoring">
-                                    Tailoring
-                                </option>
-
-                                <option value="Maggam Work">
-                                    Maggam Work
-                                </option>
-
-                                <option value="Computer Work">
-                                    Computer Work
-                                </option>
-
-                                <option value="Blouse Designs">
-                                    Blouse Designs
-                                </option>
-
-                                <option value="Designer Blouses">
-                                    Designer Blouses
-                                </option>
-
-                                <option value="Designer Wear">
-                                    Designer Wear
-                                </option>
-
-                                <option value="Wedding Dresses">
-                                    Wedding Dresses
-                                </option>
-
-                                <option value="Saree Tassels">
-                                    Saree Tassels
-                                </option>
-
-                                <option value="Frocks">
-                                    Frocks
-                                </option>
-
-                                <option value="Kids Wear">
-                                    Kids Wear
-                                </option>
-
-                                <option value="Lehengas">
-                                    Lehengas
-                                </option>
-
-                                <option value="Custom Designs">
-                                    Custom Designs
-                                </option>
-
-                                <option value="Festival Banner">
-                                    Festival Banner (not a product)
-                                </option>
-
+                                <option value="">Select Category</option>
+                                <option value="Maggam Work">Maggam Work</option>
+                                <option value="Computer Embroidery">Computer Embroidery</option>
+                                <option value="Blouse Designs">Blouse Designs</option>
+                                <option value="Designer Blouses">Designer Blouses</option>
+                                <option value="Designer Wear">Designer Wear</option>
+                                <option value="Frocks">Frocks</option>
+                                <option value="Designer Lehengas">Designer Lehengas</option>
+                                <option value="Wedding Wear">Wedding Wear</option>
+                                <option value="Kids Wear">Kids Wear</option>
+                                <option value="Sarees &amp; Tassels">Sarees &amp; Tassels</option>
+                                <option value="Custom Designs">Custom Designs</option>
+                                <option value="Festival Banner">Festival Banner (homepage greeting, not a product)</option>
                             </select>
 
                         </div>
@@ -1062,7 +1018,7 @@
                         <input
                             type="file"
                             id="designImage"
-                            accept="image/*"
+                            accept="image/jpeg,image/png,image/webp"
                             multiple
                         >
 
@@ -1131,7 +1087,7 @@
                     </div>
                     <div class="form-group">
                         <label for="festivalPhotoFile">Festival image *</label>
-                        <input id="festivalPhotoFile" type="file" accept="image/*" required>
+                        <input id="festivalPhotoFile" type="file" accept="image/jpeg,image/png,image/webp" required>
                         <small>Choose the Durga Matha or festival image you want visitors to see.</small>
                     </div>
                     <label class="checkbox-row">
@@ -1302,6 +1258,13 @@
     </div>
 
     <script>
+        if (!window.supabase || typeof window.supabase.createClient !== "function") {
+            const loginMessageFallback = document.getElementById("loginMessage");
+            if (loginMessageFallback) {
+                loginMessageFallback.textContent = "Admin tools could not connect. Please check your internet connection, refresh this page, and try again.";
+                loginMessageFallback.className = "message error";
+            }
+        } else {
 
         /* =========================================
            SUPABASE
@@ -2345,7 +2308,7 @@
             message.textContent = "";
             message.style.color = "#a12626";
             if (!title || !file) { message.textContent = "Enter a title and choose an image."; return; }
-            if (!file.type || !file.type.startsWith("image/")) { message.textContent = "Please choose an image file."; return; }
+            if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) { message.textContent = "Please choose a JPG, PNG, or WebP image."; return; }
             if (file.size > 8 * 1024 * 1024) { message.textContent = "Please choose an image smaller than 8 MB."; return; }
             button.disabled = true;
             button.textContent = "Uploading...";
@@ -2685,16 +2648,16 @@
 
                         const savedCategory = String(design.category || "").trim().toLowerCase();
             const categoryAliases = {
-                "computer": "Computer Work", "computer work": "Computer Work",
-                "computer embroidery": "Computer Work", "computerized embroidery": "Computer Work", "computerised embroidery": "Computer Work",
+                "computer": "Computer Embroidery", "computer work": "Computer Embroidery",
+                "computer embroidery": "Computer Embroidery", "computerized embroidery": "Computer Embroidery", "computerised embroidery": "Computer Embroidery",
                 "designer": "Designer Wear", "designer wear": "Designer Wear", "designerwear": "Designer Wear",
-                "designer lehengas": "Lehengas", "lehenga": "Lehengas", "lehengas": "Lehengas",
+                "designer lehengas": "Designer Lehengas", "lehenga": "Designer Lehengas", "lehengas": "Designer Lehengas",
                 "frock": "Frocks", "frocks": "Frocks", "blouse": "Blouse Designs", "blouse designs": "Blouse Designs",
-                "wedding": "Wedding Dresses", "wedding wear": "Wedding Dresses", "bridal wear": "Wedding Dresses", "bridal": "Wedding Dresses",
+                "wedding": "Wedding Wear", "wedding dresses": "Wedding Wear", "wedding wear": "Wedding Wear", "bridal wear": "Wedding Wear", "bridal": "Wedding Wear",
                 "kids": "Kids Wear", "kids wear": "Kids Wear",
-                "saree": "Saree Tassels", "sarees & tassels": "Saree Tassels", "saree tassels": "Saree Tassels",
+                "saree": "Sarees & Tassels", "saree tassels": "Sarees & Tassels", "sarees & tassels": "Sarees & Tassels", "sarees and tassels": "Sarees & Tassels",
                 "custom": "Custom Designs", "custom design": "Custom Designs", "custom designs": "Custom Designs",
-                "tailoring": "Tailoring", "salwar": "Tailoring", "maggam": "Maggam Work", "maggam work": "Maggam Work"
+                "tailoring": "Custom Designs", "salwar": "Custom Designs", "maggam": "Maggam Work", "maggam work": "Maggam Work"
             };
             const matchedCategory = categoryAliases[savedCategory] || design.category || "";
             designCategory.value = matchedCategory;
@@ -2986,6 +2949,8 @@
 
         // onAuthStateChange emits INITIAL_SESSION after the client is ready.
         // Using one auth entry point prevents duplicate startup loads.
+
+            }
 
     </script>
 
