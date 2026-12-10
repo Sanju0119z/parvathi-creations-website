@@ -263,3 +263,67 @@ button,a,.button,.header-cta,.footer-map-directions{-webkit-tap-highlight-color:
 @media(hover:none){
   .button:hover,.header-cta:hover,.footer-map-directions:hover,.gallery-filters .filter-btn:hover,.gallery-tools button:hover,.design-action:hover{transform:none;box-shadow:none}
 }
+
+
+/* Mobile typography, Telugu/Hindi wrapping and accessible tap targets */
+.footer-location{gap:10px;line-height:1.9}
+.footer-location strong{
+  display:block;
+  max-width:100%;
+  margin:0 0 3px;
+  font-size:12px;
+  line-height:2;
+  letter-spacing:.04em;
+  overflow-wrap:break-word;
+  word-break:normal;
+}
+.footer-location>span{
+  display:block;
+  max-width:100%;
+  font-size:12px;
+  line-height:1.9;
+  overflow-wrap:anywhere;
+}
+.design-details-info{min-width:0;line-height:1.9}
+.design-details-category{line-height:1.9;margin-bottom:14px;overflow-wrap:anywhere}
+.design-details-info h2{line-height:1.5;margin-bottom:18px;overflow-wrap:anywhere;word-break:normal}
+.design-details-price{line-height:1.8;margin-bottom:20px}
+.design-details-info h3{line-height:1.85;margin:22px 0 10px}
+.design-details-description,.design-details-code{line-height:2.05;overflow-wrap:anywhere;word-break:normal}
+.button,.header-cta,.footer-map-directions,.design-action,.gallery-tools button,.gallery-filters button{
+  min-height:44px;
+  touch-action:manipulation;
+}
+.button{display:inline-flex;align-items:center;justify-content:center;gap:12px;line-height:1.6;white-space:normal}
+.footer-map-directions{display:inline-flex;align-items:center;justify-content:center;min-height:46px;line-height:1.7}
+.footer-links a{display:inline-flex;align-items:center;min-height:44px;line-height:1.8;overflow-wrap:anywhere}
+@media(max-width:620px){
+  html[data-language="te"] .footer-location,
+  html[data-language="te"] .design-details-info,
+  html[data-language="te"] .footer-links,
+  html[data-language="hi"] .footer-location,
+  html[data-language="hi"] .design-details-info,
+  html[data-language="hi"] .footer-links{line-height:2.1}
+  .footer-location{gap:12px}
+  .footer-location strong{font-size:13px;line-height:2.1}
+  .footer-location>span{font-size:13px;line-height:2}
+  .footer-links{display:flex;flex-wrap:wrap;align-items:center;column-gap:12px;row-gap:4px}
+  .footer-links a{max-width:100%;font-size:12px;line-height:1.9}
+  .design-details-info{padding:24px 20px 28px;line-height:2}
+  .design-details-info h2{font-size:27px;line-height:1.55;margin-bottom:20px}
+  .design-details-category{font-size:11px;line-height:2;letter-spacing:.7px;margin-bottom:14px}
+  .design-details-price{font-size:20px;line-height:1.9;margin-bottom:22px}
+  .design-details-info h3{font-size:14px;line-height:2;margin:23px 0 11px}
+  .design-details-description,.design-details-code{font-size:14px;line-height:2.15}
+  .contact-band .button-light{width:min(100%,360px);min-width:0;min-height:50px;padding:14px 18px}
+  .header-cta{min-height:44px;padding:10px 12px;white-space:normal;text-align:center;line-height:1.5}
+  .footer-map-directions{width:min(100%,280px);padding:13px 16px}
+}
+@media(max-width:360px){
+  .footer-location strong,.footer-location>span{font-size:12px;line-height:2.15}
+  .footer-links{column-gap:8px}
+  .footer-links a{font-size:11px}
+  .design-details-info{padding:22px 16px 26px}
+  .design-details-info h2{font-size:25px;line-height:1.6}
+  .design-details-description,.design-details-code{font-size:13px;line-height:2.2}
+}
