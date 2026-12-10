@@ -44,6 +44,10 @@ async function openStaging(page) {
   await page.route("https://fonts.googleapis.com/**", route => route.abort());
   await page.goto("/", { waitUntil: "domcontentloaded" });
   await page.waitForFunction(() => typeof window.changeLanguage === "function");
+  const welcome = page.locator("#languageWelcome");
+  if (await welcome.isVisible()) {
+    await welcome.locator("button[lang='en']").click();
+  }
   await page.locator(".collection-card").first().waitFor();
 }
 
