@@ -1040,9 +1040,9 @@ window.changeLanguage = function (language) {
   const descriptionMeta = document.querySelector('meta[name="description"]');
   if (descriptionMeta) {
     const descriptions = {
-      en: "Parvathi Creations in Yamjal, Telangana. Custom blouses, maggam work, embroidery, bridal wear, frocks and thoughtful tailoring.",
-      te: "తెలంగాణలోని యంజాల్‌లో పార్వతి క్రియేషన్స్. కస్టమ్ బ్లౌజ్‌లు, మగ్గం వర్క్, ఎంబ్రాయిడరీ, పెళ్లి దుస్తులు మరియు టైలరింగ్.",
-      hi: "तेलंगाना के यमजाल में पार्वती क्रिएशन्स। कस्टम ब्लाउज़, मग्गम वर्क, कढ़ाई, शादी के कपड़े और सिलाई।"
+      en: "Parvathi Creations in Abdullahpurmet, Hyderabad, Telangana. Custom blouses, maggam work, embroidery, bridal wear, frocks and thoughtful tailoring.",
+      te: "హైదరాబాద్‌లోని అబ్దుల్లాపూర్‌మెట్‌లో పార్వతి క్రియేషన్స్. కస్టమ్ బ్లౌజ్‌లు, మగ్గం వర్క్, ఎంబ్రాయిడరీ, పెళ్లి దుస్తులు మరియు టైలరింగ్.",
+      hi: "हैदराबाद के अब्दुल्लापुरमेट में पार्वती क्रिएशन्स। कस्टम ब्लाउज़, मग्गम वर्क, कढ़ाई, शादी के कपड़े और सिलाई।"
     };
     descriptionMeta.setAttribute("content", descriptions[language] || descriptions.en);
   }
