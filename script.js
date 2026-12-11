@@ -226,9 +226,24 @@
 
   /* Retry transient image/CDN failures and fall back to another saved photo.
      This never changes or deletes the original Supabase records or files. */
-  function setImageWithRecovery(img, candidates, onFailure) {
-    const urls = [...new Set((Array.isArray(candidates) ? candidates : [candidates])
+  function setImageWithRecovery(img, candidates, onFailure, width) {
+    const originals = [...new Set((Array.isArray(candidates) ? candidates : [candidates])
       .filter(url => typeof url === "string" && url.trim()))];
+    const optimized = originals.map(url => {
+      try {
+        const parsed = new URL(url, document.baseURI);
+        if (!parsed.pathname.includes("/storage/v1/object/public/")) return null;
+        parsed.pathname = parsed.pathname.replace("/storage/v1/object/public/", "/storage/v1/render/image/public/");
+        parsed.searchParams.set("width", String(width || 700));
+        parsed.searchParams.set("quality", "72");
+        parsed.searchParams.set("resize", "contain");
+        parsed.searchParams.set("format", "webp");
+        return parsed.href;
+      } catch (_) { return null; }
+    }).filter(Boolean);
+    /* Try smaller WebP derivatives first; if transformations are unavailable,
+       retry the untouched original URL so no saved image is lost. */
+    const urls = [...new Set([...optimized, ...originals])];
     let index = 0;
     let cacheRetry = false;
     function loadCurrent() {
@@ -255,7 +270,6 @@
     };
     loadCurrent();
   }
-
   /* ---------- Photo details dialog ---------- */
   function openDesignDetails(design) {
     const existing = document.querySelector(".design-details-overlay");
@@ -294,7 +308,7 @@
     setImageWithRecovery(photo, galleryImages, () => {
       photo.alt = TEXT.photoUnavailable;
       photo.classList.add("is-unavailable");
-    });
+    }, 1100);
     media.append(photo);
     if (galleryImages.length > 1) {
       const thumbnails = document.createElement("div");
@@ -307,12 +321,14 @@
         thumb.setAttribute("aria-pressed", url === design.imageUrl ? "true" : "false");
         const thumbImage = document.createElement("img");
         thumbImage.alt = "";
-        setImageWithRecovery(thumbImage, [url], () => { thumb.hidden = true; });
+        thumbImage.loading = "lazy";
+        thumbImage.decoding = "async";
+        setImageWithRecovery(thumbImage, [url], () => { thumb.hidden = true; }, 180);
         thumb.addEventListener("click", () => {
           setImageWithRecovery(photo, [url, ...galleryImages.filter(candidate => candidate !== url)], () => {
             photo.alt = TEXT.photoUnavailable;
             photo.classList.add("is-unavailable");
-          });
+          }, 1100);
           thumbnails.querySelectorAll(".design-details-thumbnail").forEach(button => {
             const active = button === thumb;
             button.classList.toggle("is-active", active);
@@ -526,7 +542,7 @@
       fallback.className = "card-fallback";
       fallback.textContent = TEXT.photoUnavailable;
       imageButton.replaceWith(fallback);
-    });
+    }, 560);
     imageButton.append(img);
     media.append(imageButton);
     card.append(media);
@@ -751,7 +767,7 @@
       setImageWithRecovery(image, [design.imageUrl, ...(design.galleryImages || [])], () => {
         image.onerror = null;
         image.src = "sareejpg.jpg";
-      });
+      }, 1200);
       name.textContent = pcTranslateDesignText(design.name || design.categoryLabel || "A design made with care", activeLanguage, "name");
       category.textContent = pcTranslateDesignText(design.categoryLabel || "Parvathi Creations", activeLanguage, "category");
       const slideIndexAtRequest = heroSlideIndex;
