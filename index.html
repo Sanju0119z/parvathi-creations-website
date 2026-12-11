@@ -23,7 +23,7 @@
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,400;0,500;0,600;1,400;1,500&display=swap">
+  <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,400;0,500;0,600;1,400;1,500&display=swap" onload="this.onload=null;this.rel='stylesheet'"><noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,400;0,500;0,600;1,400;1,500&display=swap"></noscript>
   <link rel="stylesheet" href="style.css?v=20261210-6">
   <script type="application/ld+json">
   {
@@ -186,28 +186,37 @@
         "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js",
         "https://unpkg.com/@supabase/supabase-js@2.119.2/dist/umd/supabase.js"
       ];
-      function loadSiteScripts() {
-        var categories = document.createElement("script");
-        categories.src = "categories.js?v=20261210-6";
-        categories.onload = loadGallery;
-        categories.onerror = loadGallery;
-        document.body.appendChild(categories);
+      function loadCategories() {
+        return new Promise(function (resolve) {
+          var categories = document.createElement("script");
+          categories.src = "categories.js?v=20261210-6";
+          categories.onload = resolve;
+          categories.onerror = resolve;
+          document.body.appendChild(categories);
+        });
       }
       function loadGallery() {
         var app = document.createElement("script");
-        app.src = "script.js?v=20261211-4";
+        app.src = "script.js?v=20261211-5";
+        app.onerror = function () {
+          var status = document.getElementById("galleryStatus");
+          if (status) status.textContent = "Our designs are temporarily unavailable. Please try again shortly or contact us on WhatsApp.";
+        };
         document.body.appendChild(app);
       }
       function loadSdk(i) {
-        if (i >= sources.length) { loadSiteScripts(); return; }
-        var sdk = document.createElement("script");
-        sdk.src = sources[i];
-        sdk.crossOrigin = "anonymous";
-        sdk.onload = loadSiteScripts;
-        sdk.onerror = function () { loadSdk(i + 1); };
-        document.head.appendChild(sdk);
+        return new Promise(function (resolve) {
+          if (i >= sources.length) { resolve(); return; }
+          var sdk = document.createElement("script");
+          sdk.src = sources[i];
+          sdk.crossOrigin = "anonymous";
+          sdk.onload = resolve;
+          sdk.onerror = function () { loadSdk(i + 1).then(resolve); };
+          document.head.appendChild(sdk);
+        });
       }
-      loadSdk(0);
+      /* Load independent assets concurrently instead of chaining three network waits. */
+      Promise.all([loadCategories(), loadSdk(0)]).then(loadGallery);
     })();
   </script>
 </body>
