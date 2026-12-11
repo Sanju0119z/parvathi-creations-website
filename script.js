@@ -226,61 +226,23 @@
 
   /* Retry transient image/CDN failures and fall back to another saved photo.
      This never changes or deletes the original Supabase records or files. */
-  function setImageWithRecovery(img, candidates, onFailure, width) {
-    const originals = [...new Set((Array.isArray(candidates) ? candidates : [candidates])
+  /* Load the original public photo directly. Avoid transformation endpoints
+     that may be unavailable on a project and add a timeout before the source loads. */
+  function setImageWithRecovery(img, candidates, onFailure) {
+    const urls = [...new Set((Array.isArray(candidates) ? candidates : [candidates])
       .filter(url => typeof url === "string" && url.trim()))];
-    const optimized = originals.map(url => {
-      try {
-        const parsed = new URL(url, document.baseURI);
-        if (!parsed.pathname.includes("/storage/v1/object/public/")) return null;
-        parsed.pathname = parsed.pathname.replace("/storage/v1/object/public/", "/storage/v1/render/image/public/");
-        parsed.searchParams.set("width", String(width || 700));
-        parsed.searchParams.set("quality", "72");
-        parsed.searchParams.set("resize", "contain");
-        parsed.searchParams.set("format", "webp");
-        return parsed.href;
-      } catch (_) { return null; }
-    }).filter(Boolean);
-    /* Try smaller WebP derivatives first; if transformations are unavailable,
-       retry the untouched original URL so no saved image is lost. */
-    const urls = [...new Set([...optimized, ...originals])];
-    const optimizedCount = new Set(optimized).size;
     let index = 0;
-    let originalCacheRetry = false;
-    function loadCurrent() {
+    function loadNext() {
       if (!urls[index]) {
         img.onerror = null;
         if (typeof onFailure === "function") onFailure();
         return;
       }
-      img.src = urls[index];
+      img.src = urls[index++];
     }
-    img.onerror = function () {
-      /* A failed transformed URL should fall through immediately. Retrying a
-         known-unsupported transformation only delays the original photo. */
-      if (index < optimizedCount) {
-        index += 1;
-        originalCacheRetry = false;
-        loadCurrent();
-        return;
-      }
-      /* Retry a real source URL once for transient CDN/cache failures. */
-      if (!originalCacheRetry) {
-        originalCacheRetry = true;
-        try {
-          const retryUrl = new URL(urls[index], document.baseURI);
-          retryUrl.searchParams.set("pc_retry", String(Date.now()));
-          img.src = retryUrl.href;
-          return;
-        } catch (_) {}
-      }
-      index += 1;
-      originalCacheRetry = false;
-      loadCurrent();
-    };
-    loadCurrent();
-  }
-  /* ---------- Photo details dialog ---------- */
+    img.onerror = loadNext;
+    loadNext();
+  }  /* ---------- Photo details dialog ---------- */
   function openDesignDetails(design) {
     const existing = document.querySelector(".design-details-overlay");
     if (existing) existing.remove();
@@ -318,7 +280,7 @@
     setImageWithRecovery(photo, galleryImages, () => {
       photo.alt = TEXT.photoUnavailable;
       photo.classList.add("is-unavailable");
-    }, 1100);
+    });
     media.append(photo);
     if (galleryImages.length > 1) {
       const thumbnails = document.createElement("div");
@@ -338,7 +300,7 @@
           setImageWithRecovery(photo, [url, ...galleryImages.filter(candidate => candidate !== url)], () => {
             photo.alt = TEXT.photoUnavailable;
             photo.classList.add("is-unavailable");
-          }, 1100);
+          });
           thumbnails.querySelectorAll(".design-details-thumbnail").forEach(button => {
             const active = button === thumb;
             button.classList.toggle("is-active", active);
@@ -552,7 +514,7 @@
       fallback.className = "card-fallback";
       fallback.textContent = TEXT.photoUnavailable;
       imageButton.replaceWith(fallback);
-    }, 560);
+    });
     imageButton.append(img);
     media.append(imageButton);
     card.append(media);
@@ -575,17 +537,8 @@
     textWrap.append(heading, sub);
     label.append(textWrap);
     card.append(label);
-    const cardLanguage = pcCurrentLanguage();
-    Promise.all([
-      pcTranslateDesignTextAsync(design.name || design.categoryLabel, cardLanguage, "name"),
-      pcTranslateDesignTextAsync(design.categoryLabel, cardLanguage, "category")
-    ]).then(([translatedName, translatedCategory]) => {
-      if (!card.isConnected || pcCurrentLanguage() !== cardLanguage) return;
-      heading.textContent = translatedName;
-      sub.textContent = translatedCategory;
-      img.alt = translatedName + (cardLanguage === "te" ? " డిజైన్" : cardLanguage === "hi" ? " डिज़ाइन" : " design");
-      imageButton.setAttribute("aria-label", (cardLanguage === "te" ? "డిజైన్ వివరాలు చూడండి: " : cardLanguage === "hi" ? "डिज़ाइन विवरण देखें: " : "View details for ") + translatedName);
-    });
+    /* Render saved/localized text immediately. Do not block each card on a
+       third-party translation request during the initial gallery load. */
 
     const actions = document.createElement("div");
     actions.className = "design-actions";
@@ -777,19 +730,10 @@
       setImageWithRecovery(image, [design.imageUrl, ...(design.galleryImages || [])], () => {
         image.onerror = null;
         image.src = "sareejpg.jpg";
-      }, 1200);
+      });
       name.textContent = pcTranslateDesignText(design.name || design.categoryLabel || "A design made with care", activeLanguage, "name");
       category.textContent = pcTranslateDesignText(design.categoryLabel || "Parvathi Creations", activeLanguage, "category");
-      const slideIndexAtRequest = heroSlideIndex;
-      Promise.all([
-        pcTranslateDesignTextAsync(design.name || design.categoryLabel || "A design made with care", activeLanguage, "name"),
-        pcTranslateDesignTextAsync(design.categoryLabel || "Parvathi Creations", activeLanguage, "category")
-      ]).then(([translatedName, translatedCategory]) => {
-        if (pcCurrentLanguage() !== activeLanguage || heroSlideIndex !== slideIndexAtRequest || !root.isConnected) return;
-        name.textContent = translatedName;
-        category.textContent = translatedCategory;
-        image.alt = [translatedName, translatedCategory, activeLanguage === "te" ? "పార్వతి క్రియేషన్స్ డిజైన్" : activeLanguage === "hi" ? "पार्वती क्रिएशन्स डिज़ाइन" : "Parvathi Creations design"].filter(Boolean).join(" — ");
-      });
+      /* Keep the hero synchronous; no remote translation requests on page load. */
       count.textContent = String(heroSlideIndex + 1).padStart(2, "0") + " / " + String(slides.length).padStart(2, "0");
       Array.from(dots.children).forEach((dot, index) => {
         dot.classList.toggle("active", index === heroSlideIndex);
@@ -828,7 +772,7 @@
     try {
       if (!window.supabase || typeof window.supabase.createClient !== "function") throw new Error("Supabase library not available");
       const client = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
-      const { data, error } = await client.from("designs").select("*").order("created_at", { ascending: false });
+      const { data, error } = await client.from("designs").select("id,created_at,category,name,description,image_url,featured,hidden,design_code,price,image_urls").order("created_at", { ascending: false }).limit(100);
       if (error) throw error;
       const all = (Array.isArray(data) ? data : []).map(toDesign);
       const noImage = all.filter(d => !d.hidden && !d.imageUrl).map(d => d.id);
