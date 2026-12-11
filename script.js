@@ -228,9 +228,26 @@
      This never changes or deletes the original Supabase records or files. */
   /* Load the original public photo directly. Avoid transformation endpoints
      that may be unavailable on a project and add a timeout before the source loads. */
-  function setImageWithRecovery(img, candidates, onFailure) {
-    const urls = [...new Set((Array.isArray(candidates) ? candidates : [candidates])
+  /* Prefer compact WebP derivatives, but fall back to each saved original
+     immediately if that derivative fails. Never rewrite or replace stored photos. */
+  function setImageWithRecovery(img, candidates, onFailure, width) {
+    const originals = [...new Set((Array.isArray(candidates) ? candidates : [candidates])
       .filter(url => typeof url === "string" && url.trim()))];
+    const urls = [];
+    originals.forEach(original => {
+      try {
+        const parsed = new URL(original, document.baseURI);
+        if (parsed.pathname.includes("/storage/v1/object/public/")) {
+          parsed.pathname = parsed.pathname.replace("/storage/v1/object/public/", "/storage/v1/render/image/public/");
+          parsed.searchParams.set("width", String(width || 700));
+          parsed.searchParams.set("quality", "72");
+          parsed.searchParams.set("resize", "contain");
+          parsed.searchParams.set("format", "webp");
+          urls.push(parsed.href);
+        }
+      } catch (_) {}
+      urls.push(original);
+    });
     let index = 0;
     function loadNext() {
       if (!urls[index]) {
@@ -242,126 +259,7 @@
     }
     img.onerror = loadNext;
     loadNext();
-  }  /* ---------- Photo details dialog ---------- */
-  function openDesignDetails(design) {
-    const existing = document.querySelector(".design-details-overlay");
-    if (existing) existing.remove();
-
-    const overlay = document.createElement("div");
-    overlay.className = "design-details-overlay";
-    overlay.setAttribute("role", "presentation");
-    const dialog = document.createElement("section");
-    dialog.className = "design-details-dialog";
-    dialog.setAttribute("role", "dialog");
-    dialog.setAttribute("aria-modal", "true");
-    dialog.setAttribute("aria-label", pcTranslateDesignText(design.name || design.categoryLabel, pcCurrentLanguage(), "name") + (pcCurrentLanguage() === "te" ? " వివరాలు" : pcCurrentLanguage() === "hi" ? " विवरण" : " details"));
-
-    const close = document.createElement("button");
-    close.type = "button";
-    close.className = "design-details-close";
-    close.textContent = "×";
-    close.setAttribute("aria-label", pcCurrentLanguage() === "te" ? "డిజైన్ వివరాలను మూసివేయండి" : pcCurrentLanguage() === "hi" ? "डिज़ाइन विवरण बंद करें" : "Close design details");
-    const closeDialog = () => {
-      overlay.remove();
-      document.removeEventListener("keydown", onKeyDown);
-      document.removeEventListener("parvathi-language-changed", onLanguageChanged);
-    };
-    const onKeyDown = event => { if (event.key === "Escape") closeDialog(); };
-    const onLanguageChanged = () => { closeDialog(); openDesignDetails(design); };
-    document.addEventListener("parvathi-language-changed", onLanguageChanged);
-    close.addEventListener("click", closeDialog);
-
-    const media = document.createElement("div");
-    media.className = "design-details-media";
-    const photo = document.createElement("img");
-    photo.className = "design-details-photo";
-    photo.alt = pcTranslateDesignText(design.name || design.categoryLabel, pcCurrentLanguage(), "name") + (pcCurrentLanguage() === "te" ? " డిజైన్" : pcCurrentLanguage() === "hi" ? " डिज़ाइन" : " design");
-    const galleryImages = Array.isArray(design.galleryImages) ? design.galleryImages : [design.imageUrl];
-    setImageWithRecovery(photo, galleryImages, () => {
-      photo.alt = TEXT.photoUnavailable;
-      photo.classList.add("is-unavailable");
-    });
-    media.append(photo);
-    if (galleryImages.length > 1) {
-      const thumbnails = document.createElement("div");
-      thumbnails.className = "design-details-thumbnails";
-      galleryImages.slice(0, 6).forEach((url, index) => {
-        const thumb = document.createElement("button");
-        thumb.type = "button";
-        thumb.className = "design-details-thumbnail" + (url === design.imageUrl ? " is-active" : "");
-        thumb.setAttribute("aria-label", pcCurrentLanguage() === "te" ? (index === 0 ? "ప్రధాన ఫోటో" : "ఫోటో " + (index + 1)) : pcCurrentLanguage() === "hi" ? (index === 0 ? "मुख्य फ़ोटो" : "फ़ोटो " + (index + 1)) : (index === 0 ? "Cover photo" : "Photo " + (index + 1)));
-        thumb.setAttribute("aria-pressed", url === design.imageUrl ? "true" : "false");
-        const thumbImage = document.createElement("img");
-        thumbImage.alt = "";
-        thumbImage.loading = "lazy";
-        thumbImage.decoding = "async";
-        setImageWithRecovery(thumbImage, [url], () => { thumb.hidden = true; }, 180);
-        thumb.addEventListener("click", () => {
-          setImageWithRecovery(photo, [url, ...galleryImages.filter(candidate => candidate !== url)], () => {
-            photo.alt = TEXT.photoUnavailable;
-            photo.classList.add("is-unavailable");
-          });
-          thumbnails.querySelectorAll(".design-details-thumbnail").forEach(button => {
-            const active = button === thumb;
-            button.classList.toggle("is-active", active);
-            button.setAttribute("aria-pressed", active ? "true" : "false");
-          });
-        });
-        thumb.append(thumbImage);
-        thumbnails.append(thumb);
-      });
-      media.append(thumbnails);
-    }
-    const info = document.createElement("div");
-    info.className = "design-details-info";
-    const category = document.createElement("p");
-    category.className = "design-details-category";
-    category.textContent = pcTranslateDesignText(design.categoryLabel, pcCurrentLanguage(), "category");
-    const heading = document.createElement("h2");
-    heading.textContent = pcTranslateDesignText(design.name || design.categoryLabel, pcCurrentLanguage(), "name");
-    const price = document.createElement("p");
-    price.className = "design-details-price";
-    price.textContent = design.price ? "₹" + design.price : (pcCurrentLanguage() === "te" ? "ధర కోసం సంప్రదించండి" : pcCurrentLanguage() === "hi" ? "कीमत जानने के लिए संपर्क करें" : "Price available on enquiry");
-    const descriptionLabel = document.createElement("h3");
-    descriptionLabel.textContent = pcCurrentLanguage() === "te" ? "వివరణ" : pcCurrentLanguage() === "hi" ? "विवरण" : "Description";
-    const description = document.createElement("p");
-    description.className = "design-details-description";
-    description.textContent = design.description ? pcTranslateDesignText(design.description, pcCurrentLanguage(), "description") : (pcCurrentLanguage() === "te" ? "ఈ డిజైన్ వివరాల కోసం దయచేసి మమ్మల్ని సంప్రదించండి." : pcCurrentLanguage() === "hi" ? "इस डिज़ाइन की अधिक जानकारी के लिए कृपया संपर्क करें." : "Please contact us for more details about this design.");
-    info.append(category, heading, price);
-    if (design.code) {
-      const code = document.createElement("p");
-      code.className = "design-details-code";
-      code.textContent = (pcCurrentLanguage() === "te" ? "డిజైన్ కోడ్: " : pcCurrentLanguage() === "hi" ? "डिज़ाइन कोड: " : "Design code: ") + design.code;
-      info.append(code);
-    }
-    info.append(descriptionLabel, description);
-    const enquire = document.createElement("button");
-    enquire.type = "button";
-    enquire.className = "design-action design-enquire design-details-enquire";
-    enquire.textContent = pcUiText("enquire");
-    enquire.addEventListener("click", () => openWhatsApp(design));
-    info.append(enquire);
-    dialog.append(close, media, info);
-    overlay.append(dialog);
-    overlay.addEventListener("click", event => { if (event.target === overlay) closeDialog(); });
-    document.addEventListener("keydown", onKeyDown);
-    document.body.append(overlay);
-    close.focus();
-    const detailsLanguage = pcCurrentLanguage();
-    Promise.all([
-      pcTranslateDesignTextAsync(design.name || design.categoryLabel, detailsLanguage, "name"),
-      pcTranslateDesignTextAsync(design.categoryLabel, detailsLanguage, "category"),
-      design.description ? pcTranslateDesignTextAsync(design.description, detailsLanguage, "description") : Promise.resolve(description.textContent)
-    ]).then(([translatedName, translatedCategory, translatedDescription]) => {
-      if (!overlay.isConnected || pcCurrentLanguage() !== detailsLanguage) return;
-      dialog.setAttribute("aria-label", translatedName + (detailsLanguage === "te" ? " వివరాలు" : detailsLanguage === "hi" ? " विवरण" : " details"));
-      photo.alt = translatedName + (detailsLanguage === "te" ? " డిజైన్" : detailsLanguage === "hi" ? " डिज़ైన్" : " design");
-      heading.textContent = translatedName;
-      category.textContent = translatedCategory;
-      description.textContent = translatedDescription;
-    });
   }
-
   /* ---------- Rendering ---------- */
   /* Translate uploaded design labels without changing the saved Supabase values. */
   function pcTranslateDesignText(value, language, kind) {
