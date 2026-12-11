@@ -224,6 +224,38 @@
     else window.location.href = whatsappUrl;
   }
 
+  /* Retry transient image/CDN failures and fall back to another saved photo.
+     This never changes or deletes the original Supabase records or files. */
+  function setImageWithRecovery(img, candidates, onFailure) {
+    const urls = [...new Set((Array.isArray(candidates) ? candidates : [candidates])
+      .filter(url => typeof url === "string" && url.trim()))];
+    let index = 0;
+    let cacheRetry = false;
+    function loadCurrent() {
+      if (!urls[index]) {
+        img.onerror = null;
+        if (typeof onFailure === "function") onFailure();
+        return;
+      }
+      img.src = urls[index];
+    }
+    img.onerror = function () {
+      if (!cacheRetry) {
+        cacheRetry = true;
+        try {
+          const retryUrl = new URL(urls[index], document.baseURI);
+          retryUrl.searchParams.set("pc_retry", String(Date.now()));
+          img.src = retryUrl.href;
+          return;
+        } catch (_) {}
+      }
+      index += 1;
+      cacheRetry = false;
+      loadCurrent();
+    };
+    loadCurrent();
+  }
+
   /* ---------- Photo details dialog ---------- */
   function openDesignDetails(design) {
     const existing = document.querySelector(".design-details-overlay");
@@ -257,10 +289,13 @@
     media.className = "design-details-media";
     const photo = document.createElement("img");
     photo.className = "design-details-photo";
-    photo.src = design.imageUrl;
     photo.alt = pcTranslateDesignText(design.name || design.categoryLabel, pcCurrentLanguage(), "name") + (pcCurrentLanguage() === "te" ? " డిజైన్" : pcCurrentLanguage() === "hi" ? " डिज़ाइन" : " design");
-    media.append(photo);
     const galleryImages = Array.isArray(design.galleryImages) ? design.galleryImages : [design.imageUrl];
+    setImageWithRecovery(photo, galleryImages, () => {
+      photo.alt = TEXT.photoUnavailable;
+      photo.classList.add("is-unavailable");
+    });
+    media.append(photo);
     if (galleryImages.length > 1) {
       const thumbnails = document.createElement("div");
       thumbnails.className = "design-details-thumbnails";
@@ -271,10 +306,13 @@
         thumb.setAttribute("aria-label", pcCurrentLanguage() === "te" ? (index === 0 ? "ప్రధాన ఫోటో" : "ఫోటో " + (index + 1)) : pcCurrentLanguage() === "hi" ? (index === 0 ? "मुख्य फ़ोटो" : "फ़ोटो " + (index + 1)) : (index === 0 ? "Cover photo" : "Photo " + (index + 1)));
         thumb.setAttribute("aria-pressed", url === design.imageUrl ? "true" : "false");
         const thumbImage = document.createElement("img");
-        thumbImage.src = url;
         thumbImage.alt = "";
+        setImageWithRecovery(thumbImage, [url], () => { thumb.hidden = true; });
         thumb.addEventListener("click", () => {
-          photo.src = url;
+          setImageWithRecovery(photo, [url, ...galleryImages.filter(candidate => candidate !== url)], () => {
+            photo.alt = TEXT.photoUnavailable;
+            photo.classList.add("is-unavailable");
+          });
           thumbnails.querySelectorAll(".design-details-thumbnail").forEach(button => {
             const active = button === thumb;
             button.classList.toggle("is-active", active);
@@ -480,16 +518,15 @@
       openDesignDetails(design);
     });
     const img = document.createElement("img");
-    img.src = design.imageUrl;
     img.alt = pcTranslateDesignText(design.name || design.categoryLabel, pcCurrentLanguage(), "name") + (pcCurrentLanguage() === "te" ? " డిజైన్" : pcCurrentLanguage() === "hi" ? " डिज़ाइन" : " design");
     img.loading = "lazy";
     img.decoding = "async";
-    img.addEventListener("error", () => {
+    setImageWithRecovery(img, design.galleryImages && design.galleryImages.length ? design.galleryImages : [design.imageUrl], () => {
       const fallback = document.createElement("div");
       fallback.className = "card-fallback";
       fallback.textContent = TEXT.photoUnavailable;
       imageButton.replaceWith(fallback);
-    }, { once: true });
+    });
     imageButton.append(img);
     media.append(imageButton);
     card.append(media);
@@ -710,8 +747,11 @@
       if (kicker) kicker.textContent = design.isFestivalBanner
         ? (activeLanguage === "te" ? "పండుగ శుభాకాంక్షలు" : activeLanguage === "hi" ? "त्योहार की शुभकामनाएँ" : "FESTIVAL GREETINGS")
         : (activeLanguage === "te" ? "శ్రద్ధతో రూపొందించాం" : activeLanguage === "hi" ? "सावधानी से बनाया गया" : "MADE WITH CARE");
-      image.src = design.imageUrl;
       image.alt = [pcTranslateDesignText(design.name, activeLanguage, "name"), pcTranslateDesignText(design.categoryLabel, activeLanguage, "category"), activeLanguage === "te" ? "పార్వతి క్రియేషన్స్ డిజైన్" : activeLanguage === "hi" ? "पार्वती क्रिएशन्स डिज़ाइन" : "Parvathi Creations design"].filter(Boolean).join(" — ");
+      setImageWithRecovery(image, [design.imageUrl, ...(design.galleryImages || [])], () => {
+        image.onerror = null;
+        image.src = "sareejpg.jpg";
+      });
       name.textContent = pcTranslateDesignText(design.name || design.categoryLabel || "A design made with care", activeLanguage, "name");
       category.textContent = pcTranslateDesignText(design.categoryLabel || "Parvathi Creations", activeLanguage, "category");
       const slideIndexAtRequest = heroSlideIndex;
