@@ -244,8 +244,9 @@
     /* Try smaller WebP derivatives first; if transformations are unavailable,
        retry the untouched original URL so no saved image is lost. */
     const urls = [...new Set([...optimized, ...originals])];
+    const optimizedCount = new Set(optimized).size;
     let index = 0;
-    let cacheRetry = false;
+    let originalCacheRetry = false;
     function loadCurrent() {
       if (!urls[index]) {
         img.onerror = null;
@@ -255,8 +256,17 @@
       img.src = urls[index];
     }
     img.onerror = function () {
-      if (!cacheRetry) {
-        cacheRetry = true;
+      /* A failed transformed URL should fall through immediately. Retrying a
+         known-unsupported transformation only delays the original photo. */
+      if (index < optimizedCount) {
+        index += 1;
+        originalCacheRetry = false;
+        loadCurrent();
+        return;
+      }
+      /* Retry a real source URL once for transient CDN/cache failures. */
+      if (!originalCacheRetry) {
+        originalCacheRetry = true;
         try {
           const retryUrl = new URL(urls[index], document.baseURI);
           retryUrl.searchParams.set("pc_retry", String(Date.now()));
@@ -265,7 +275,7 @@
         } catch (_) {}
       }
       index += 1;
-      cacheRetry = false;
+      originalCacheRetry = false;
       loadCurrent();
     };
     loadCurrent();
