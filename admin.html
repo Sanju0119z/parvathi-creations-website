@@ -1746,43 +1746,42 @@
         }
 
         designImage.addEventListener("change", function() {
-            // Snapshot the new selection, then clear the native input immediately.
-            // This lets the same photo be selected again later on Android/mobile.
-            const files = Array.from(designImage.files || []);
+            // Snapshot the full batch before clearing the native picker.
+            // This permits choosing the same file again in a later batch.
+            const newlyPicked = Array.from(designImage.files || []);
             designImage.value = "";
+            if (!newlyPicked.length) return;
 
-            const rejectSelection = message => {
+            const remaining = Math.max(0, 6 - selectedExistingImageUrls.length - selectedDesignFiles.length);
+            if (newlyPicked.length > remaining) {
+                showMessage(adminMessage, "You can add " + remaining + " more photo(s). A design supports up to 6 photos total. Your earlier selections are safe.", "error");
                 renderSelectedDesignPhotos();
-                showMessage(adminMessage, message, "error");
+                return;
+            }
+
+            const supported = file => {
+                const ext = (file.name || "").split(".").pop().toLowerCase();
+                const type = (file.type || "").toLowerCase();
+                return ["image/jpeg", "image/png", "image/webp"].includes(type) ||
+                    (!type && ["jpg", "jpeg", "png", "webp"].includes(ext));
             };
-
-            if (!files.length) {
+            const unsupported = newlyPicked.find(file => !supported(file));
+            if (unsupported) {
+                showMessage(adminMessage, unsupported.name + " is not supported. Please choose JPG, PNG, or WebP photos. Earlier selections are safe.", "error");
+                renderSelectedDesignPhotos();
+                return;
+            }
+            const tooLarge = newlyPicked.find(file => !file.size || file.size > 15 * 1024 * 1024);
+            if (tooLarge) {
+                showMessage(adminMessage, tooLarge.name + " is larger than 15 MB. Please choose a smaller photo. Earlier selections are safe.", "error");
                 renderSelectedDesignPhotos();
                 return;
             }
 
-            // Keep earlier selections. The picker may be opened repeatedly to add
-            // photos one at a time; never replace the existing pending selection.
-            if (selectedExistingImageUrls.length + selectedDesignFiles.length + files.length > 6) {
-                rejectSelection("A design can have up to 6 photos in total. Your earlier selections are still here. Remove a photo or choose fewer new photos.");
-                return;
-            }
-
-            if (files.some(file => !["image/jpeg", "image/png", "image/webp"].includes(file.type))) {
-                rejectSelection("Please use JPG, PNG, or WebP photos. Your earlier selections are still here.");
-                return;
-            }
-
-            if (files.some(file => file.size === 0 || file.size > 8 * 1024 * 1024)) {
-                rejectSelection("Each photo must be a valid file up to 8 MB. Your earlier selections are still here.");
-                return;
-            }
-
-            // Append rather than reset: existing thumbnails stay visible while
-            // additional photos are chosen. Re-selecting the same file is allowed.
-            selectedDesignFiles.push(...files);
+            // Append the entire batch. Duplicate files are intentionally allowed.
+            selectedDesignFiles.push(...newlyPicked);
             renderSelectedDesignPhotos();
-            showMessage(adminMessage, selectedDesignFiles.length + selectedExistingImageUrls.length + " photo(s) selected. You can add more, crop them, or remove them before saving.", "success");
+            showMessage(adminMessage, selectedDesignFiles.length + selectedExistingImageUrls.length + " photo(s) selected. You can choose several together or open the picker again to add more.", "success");
         });
 
 
@@ -2223,53 +2222,30 @@
            ========================================= */
 
 
-        /* Add a subtle, centred brand watermark to a separate upload copy.
-           The selected/original photo in the editor remains unchanged. */
-        async function createWatermarkedUploadFile(file) {
+        /* Prepare an optimized JPEG copy for reliable uploads. No watermark is added. */
+        async function prepareUploadImageFile(file) {
             const imageUrl = URL.createObjectURL(file);
             try {
                 const image = new Image();
                 await new Promise((resolve, reject) => {
                     image.onload = resolve;
-                    image.onerror = () => reject(new Error("Could not read the selected image."));
+                    image.onerror = () => reject(new Error("Could not read " + file.name + ". Please choose a JPG, PNG, or WebP photo."));
                     image.src = imageUrl;
                 });
-
-                const maxDimension = 2400;
-                const scale = Math.min(1, maxDimension / Math.max(image.naturalWidth, image.naturalHeight));
+                const scale = Math.min(1, 2400 / Math.max(image.naturalWidth, image.naturalHeight));
                 const canvas = document.createElement("canvas");
                 canvas.width = Math.max(1, Math.round(image.naturalWidth * scale));
                 canvas.height = Math.max(1, Math.round(image.naturalHeight * scale));
                 const ctx = canvas.getContext("2d");
-                if (!ctx) throw new Error("Your browser could not prepare the watermark.");
-
+                if (!ctx) throw new Error("Your browser could not prepare this photo.");
+                ctx.fillStyle = "#ffffff";
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
                 ctx.drawImage(image, 0, 0, canvas.width, canvas.height);
-
-                const sampleX = Math.max(0, Math.min(canvas.width - 1, Math.floor(canvas.width / 2)));
-                const sampleY = Math.max(0, Math.min(canvas.height - 1, Math.floor(canvas.height / 2)));
-                const pixel = ctx.getImageData(sampleX, sampleY, 1, 1).data;
-                const brightness = (pixel[0] * 299 + pixel[1] * 587 + pixel[2] * 114) / 1000;
-                const watermarkColor = brightness > 145 ? "#3b1720" : "#fffaf2";
-                const fontSize = Math.max(16, Math.round(canvas.width * 0.038));
-
-                ctx.save();
-                ctx.globalAlpha = 0.22;
-                ctx.font = "600 " + fontSize + "px Georgia, serif";
-                ctx.textAlign = "center";
-                ctx.textBaseline = "middle";
-                ctx.lineJoin = "round";
-                ctx.lineWidth = Math.max(1.5, fontSize * 0.075);
-                ctx.strokeStyle = brightness > 145 ? "rgba(255,250,242,0.65)" : "rgba(43,21,21,0.55)";
-                ctx.strokeText("ParvathiCreations", canvas.width / 2, canvas.height / 2, canvas.width * 0.78);
-                ctx.fillStyle = watermarkColor;
-                ctx.fillText("ParvathiCreations", canvas.width / 2, canvas.height / 2, canvas.width * 0.78);
-                ctx.restore();
-
                 const blob = await new Promise((resolve, reject) => {
-                    canvas.toBlob(result => result ? resolve(result) : reject(new Error("Could not create the watermarked image.")), "image/jpeg", 0.94);
+                    canvas.toBlob(result => result ? resolve(result) : reject(new Error("Could not prepare " + file.name + " for upload.")), "image/jpeg", 0.90);
                 });
-                const outputName = file.name.replace(/\.[^.]+$/, "") + "-watermarked.jpg";
-                return new File([blob], outputName, { type: "image/jpeg", lastModified: Date.now() });
+                const baseName = (file.name || "design-photo").replace(/\.[^.]+$/, "").replace(/[^a-z0-9_-]+/gi, "-");
+                return new File([blob], baseName + ".jpg", { type: "image/jpeg", lastModified: Date.now() });
             } finally {
                 URL.revokeObjectURL(imageUrl);
             }
@@ -2294,7 +2270,7 @@
             try {
                 const safeName = file.name.toLowerCase().replace(/[^a-z0-9.]+/g, "-");
                 const filePath = ("festival/" + Date.now() + "-" + Math.random().toString(36).substring(2, 8) + "-" + safeName).replace(/\.[^.]+$/, ".jpg");
-                const watermarkedFile = await createWatermarkedUploadFile(file);
+                const watermarkedFile = await prepareUploadImageFile(file);
                 const { error: uploadError } = await supabaseClient.storage.from("design-images").upload(filePath, watermarkedFile, { cacheControl: "3600", upsert: false });
                 if (uploadError) throw uploadError;
                 const { data: publicData } = supabaseClient.storage.from("design-images").getPublicUrl(filePath);
@@ -2432,7 +2408,7 @@
                             const safeName = imageFile.name.toLowerCase().replace(/[^a-z0-9.]+/g, "-");
                             const uniqueName = Date.now() + "-" + Math.random().toString(36).substring(2, 8) + "-" + safeName;
                             const filePath = ("designs/" + uniqueName).replace(/\.[^.]+$/, ".jpg");
-                            const watermarkedImageFile = await createWatermarkedUploadFile(imageFile);
+                            const watermarkedImageFile = await prepareUploadImageFile(imageFile);
                             const { error: uploadError } = await supabaseClient.storage
                                 .from("design-images")
                                 .upload(filePath, watermarkedImageFile, { cacheControl: "3600", upsert: false });
