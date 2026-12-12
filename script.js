@@ -662,17 +662,47 @@
   }
 
   /* ---------- Loading from Supabase ---------- */
+  const PC_GALLERY_CACHE_KEY = "pcGalleryCacheV1";
+
+  function readGalleryCache() {
+    try {
+      const saved = JSON.parse(localStorage.getItem(PC_GALLERY_CACHE_KEY) || "null");
+      return Array.isArray(saved) ? saved : null;
+    } catch (_) { return null; }
+  }
+
   async function loadDesigns() {
     if (loading) return;
     loading = true;
-    state.status = "loading";
-    render();
+
+    // Show the last successful catalogue immediately while the live request runs.
+    const cachedRows = readGalleryCache();
+    if (cachedRows && cachedRows.length) {
+      const cached = cachedRows.map(toDesign);
+      state.designs = cached.filter(d => !d.hidden && d.imageUrl && !d.isFestivalBanner);
+      state.offlineFallback = false;
+      initHeroSlider(cached.filter(d => !d.hidden && d.imageUrl));
+      state.status = "ready";
+      render();
+    } else {
+      state.status = "loading";
+      render();
+    }
+
+    const controller = new AbortController();
+    const timeoutId = window.setTimeout(() => controller.abort(), 10000);
     try {
       if (!window.supabase || typeof window.supabase.createClient !== "function") throw new Error("Supabase library not available");
       const client = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
-      const { data, error } = await client.from("designs").select("id,created_at,category,name,description,image_url,featured,hidden,design_code,price,image_urls").order("created_at", { ascending: false }).limit(100);
+      const { data, error } = await client.from("designs")
+        .select("id,created_at,category,name,description,image_url,featured,hidden,design_code,price,image_urls")
+        .order("created_at", { ascending: false })
+        .limit(100)
+        .abortSignal(controller.signal);
       if (error) throw error;
-      const all = (Array.isArray(data) ? data : []).map(toDesign);
+      const rows = Array.isArray(data) ? data : [];
+      try { localStorage.setItem(PC_GALLERY_CACHE_KEY, JSON.stringify(rows)); } catch (_) {}
+      const all = rows.map(toDesign);
       const noImage = all.filter(d => !d.hidden && !d.imageUrl).map(d => d.id);
       const odd = all.filter(d => !d.hidden && d.imageUrl && d.categoryKey === cats.UNCATEGORIZED).map(d => d.id + " (" + JSON.stringify(d.categoryRaw) + ")");
       if (noImage.length) console.warn("Parvathi Creations: designs skipped (no valid image URL), ids:", noImage.join(", "));
@@ -682,25 +712,32 @@
       initHeroSlider(all.filter(d => !d.hidden && d.imageUrl));
       state.status = "ready";
     } catch (error) {
-      console.error("Parvathi Creations: could not load designs.", error);
-      /* Keep both the hero and gallery visual when the remote catalogue is unavailable. */
-      const fallbackCategory = cats.keyFor("Sarees & Tassels");
-      const fallbackLabel = cats.labelFor(fallbackCategory);
-      state.designs = [{
-        id: "local-featured-saree", name: "Featured Saree Design",
-        categoryRaw: "Sarees & Tassels", categoryKey: fallbackCategory, categoryLabel: fallbackLabel,
-        description: "Explore Parvathi Creations. Contact us on WhatsApp for current designs.",
-        code: "", price: "", imageUrl: "sareejpg.jpg", galleryImages: ["sareejpg.jpg"],
-        featured: true, hidden: false, created: 0, numericId: 0, isFestivalBanner: false
-      }];
-      state.offlineFallback = true;
-      initHeroSlider([]);
-      state.status = "ready";
+      console.error("Parvathi Creations: could not refresh designs.", error);
+      if (state.designs.length) {
+        // Keep cached designs visible; do not replace a usable gallery with a blank error.
+        state.offlineFallback = true;
+        state.status = "ready";
+      } else {
+        const fallbackCategory = cats.keyFor("Sarees & Tassels");
+        const fallbackLabel = cats.labelFor(fallbackCategory);
+        state.designs = [{
+          id: "local-featured-saree", name: "Featured Saree Design",
+          categoryRaw: "Sarees & Tassels", categoryKey: fallbackCategory, categoryLabel: fallbackLabel,
+          description: "Explore Parvathi Creations. Contact us on WhatsApp for current designs.",
+          code: "", price: "", imageUrl: "sareejpg.jpg", galleryImages: ["sareejpg.jpg"],
+          featured: true, hidden: false, created: 0, numericId: 0, isFestivalBanner: false
+        }];
+        state.offlineFallback = true;
+        initHeroSlider([]);
+        state.status = "ready";
+      }
     } finally {
+      window.clearTimeout(timeoutId);
       loading = false;
+      render();
     }
-    render();
   }
+
 
   /* ---------- Controls ---------- */
   function initGalleryControls() {
