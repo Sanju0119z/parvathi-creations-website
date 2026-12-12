@@ -180,7 +180,7 @@
     <small>© <span id="year">2026</span> Parvathi Creations. Made with care.</small>
   </footer>
   <script>
-    // Try a backup CDN if the primary Supabase SDK cannot load.
+    // Load the gallery even when a third-party CDN is slow or unavailable.
     (function () {
       var sources = [
         "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js",
@@ -188,34 +188,45 @@
       ];
       function loadCategories() {
         return new Promise(function (resolve) {
+          var settled = false;
+          var timer = setTimeout(finish, 3000);
           var categories = document.createElement("script");
+          function finish() { if (settled) return; settled = true; clearTimeout(timer); resolve(); }
           categories.src = "categories.js?v=20261210-6";
-          categories.onload = resolve;
-          categories.onerror = resolve;
+          categories.onload = finish;
+          categories.onerror = finish;
           document.body.appendChild(categories);
         });
       }
       function loadGallery() {
         var app = document.createElement("script");
-        app.src = "script.js?v=20261211-6";
+        app.src = "script.js?v=20261212-1";
         app.onerror = function () {
           var status = document.getElementById("galleryStatus");
           if (status) status.textContent = "Our designs are temporarily unavailable. Please try again shortly or contact us on WhatsApp.";
         };
         document.body.appendChild(app);
       }
-      function loadSdk(i) {
+      function loadSdk(index) {
         return new Promise(function (resolve) {
-          if (i >= sources.length) { resolve(); return; }
+          if (index >= sources.length) { resolve(); return; }
+          var settled = false;
           var sdk = document.createElement("script");
-          sdk.src = sources[i];
+          var timer = setTimeout(function () { finish(false); }, 4500);
+          function finish(success) {
+            if (settled) return;
+            settled = true;
+            clearTimeout(timer);
+            if (success) resolve();
+            else loadSdk(index + 1).then(resolve);
+          }
+          sdk.src = sources[index];
           sdk.crossOrigin = "anonymous";
-          sdk.onload = resolve;
-          sdk.onerror = function () { loadSdk(i + 1).then(resolve); };
+          sdk.onload = function () { finish(true); };
+          sdk.onerror = function () { finish(false); };
           document.head.appendChild(sdk);
         });
       }
-      /* Load independent assets concurrently instead of chaining three network waits. */
       Promise.all([loadCategories(), loadSdk(0)]).then(loadGallery);
     })();
   </script>
