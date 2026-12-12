@@ -1791,65 +1791,39 @@
            ========================================= */
 
         async function loadDesigns() {
+            designsLoading.classList.remove("hidden");
+            designTableWrapper.classList.add("hidden");
+            emptyDesigns.classList.add("hidden");
 
-            designsLoading.classList.remove(
-                "hidden"
-            );
-
-            designTableWrapper.classList.add(
-                "hidden"
-            );
-
-            emptyDesigns.classList.add(
-                "hidden"
-            );
-
+            // Bound the request so a weak mobile connection cannot leave the
+            // dashboard showing its loading state indefinitely.
+            const controller = new AbortController();
+            const timeout = window.setTimeout(() => controller.abort(), 12000);
             try {
-
-                const {
-                    data,
-                    error
-                } =
-                await supabaseClient
+                const { data, error } = await supabaseClient
                     .from("designs")
                     .select("*")
-                    .order(
-                        "created_at",
-                        {
-                            ascending: false
-                        }
-                    );
+                    .order("created_at", { ascending: false })
+                    .abortSignal(controller.signal);
 
-                if (error) {
-                    throw error;
-                }
-
+                if (error) throw error;
                 allDesigns = data || [];
-
                 updateDashboard();
-
                 renderDesigns();
                 renderHeroDesigns();
-
             } catch (error) {
-
-                console.error(error);
-
+                console.error("Admin designs could not be loaded:", error);
                 showMessage(
                     adminMessage,
-                    "Could not load designs: " +
-                    error.message,
+                    error && error.name === "AbortError"
+                        ? "Loading took too long. Check your internet connection and tap Refresh to try again."
+                        : "Could not load designs: " + (error && error.message ? error.message : "Please check your connection and try again."),
                     "error"
                 );
-
             } finally {
-
-                designsLoading.classList.add(
-                    "hidden"
-                );
-
+                window.clearTimeout(timeout);
+                designsLoading.classList.add("hidden");
             }
-
         }
 
 
