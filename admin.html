@@ -1625,8 +1625,11 @@
 
         function closePhotoEditor() {
             photoEditorBackdrop.classList.remove("open");
+            photoEditorImage.onload = null;
+            photoEditorImage.onerror = null;
             if (photoCropper) { photoCropper.destroy(); photoCropper = null; }
             if (photoEditorObjectUrl) { URL.revokeObjectURL(photoEditorObjectUrl); photoEditorObjectUrl = null; }
+            photoEditorImage.removeAttribute("src");
             activeEditorIndex = -1;
         }
 
@@ -1641,10 +1644,21 @@
             photoEditorObjectUrl = URL.createObjectURL(selectedDesignFiles[index]);
             photoEditorImage.style.filter = "none";
             photoEditorImage.onload = () => {
-                photoCropper = new Cropper(photoEditorImage, {
-                    viewMode: 1, dragMode: "move", autoCropArea: 0.9, responsive: true,
-                    background: false, movable: true, zoomable: true, rotatable: true, scalable: false
-                });
+                if (activeEditorIndex !== index || !photoEditorBackdrop.classList.contains("open")) return;
+                try {
+                    photoCropper = new Cropper(photoEditorImage, {
+                        viewMode: 1, dragMode: "move", autoCropArea: 0.9, responsive: true,
+                        background: false, movable: true, zoomable: true, rotatable: true, scalable: false
+                    });
+                } catch (error) {
+                    console.error("Photo editor initialization failed:", error);
+                    showMessage(adminMessage, "The photo editor could not start. Please try again.", "error");
+                    closePhotoEditor();
+                }
+            };
+            photoEditorImage.onerror = () => {
+                showMessage(adminMessage, "This photo could not be opened. Please choose another image.", "error");
+                closePhotoEditor();
             };
             photoEditorImage.src = photoEditorObjectUrl;
             photoAspect.value = "free";
@@ -1668,7 +1682,15 @@
             if (!photoCropper || activeEditorIndex < 0) return;
             const applyButton = document.getElementById("photoEditorApply");
             applyButton.disabled = true;
-            const cropped = photoCropper.getCroppedCanvas({ maxWidth: 2400, maxHeight: 2400, imageSmoothingQuality: "high" });
+            let cropped;
+            try {
+                cropped = photoCropper.getCroppedCanvas({ maxWidth: 2400, maxHeight: 2400, imageSmoothingQuality: "high" });
+            } catch (error) {
+                console.error("Photo crop failed:", error);
+                applyButton.disabled = false;
+                showMessage(adminMessage, "Could not crop this photo. Please reset the crop or choose another image.", "error");
+                return;
+            }
             if (!cropped) {
                 applyButton.disabled = false;
                 showMessage(adminMessage, "Could not crop this photo. Please try another image.", "error");
@@ -1728,6 +1750,9 @@
                         const originalText = edit.textContent;
                         edit.textContent = "Loading photo…";
                         try {
+                            if (typeof Cropper === "undefined") {
+                                throw new Error("The photo editor is still loading. Please wait a moment and try again.");
+                            }
                             const response = await fetch(src, { mode: "cors", cache: "no-store" });
                             if (!response.ok) throw new Error("The saved photo could not be downloaded for editing.");
                             const blob = await response.blob();
@@ -2301,9 +2326,29 @@
                 ctx.fillText(watermarkText, canvas.width - margin - padX, boxY + boxHeight / 2);
                 ctx.restore();
 
-                const blob = await new Promise((resolve, reject) => {
-                    canvas.toBlob(result => result ? resolve(result) : reject(new Error("Could not prepare " + file.name + " for upload.")), "image/jpeg", 0.90);
+                // The Supabase design-images bucket has an 8 MB object limit.
+                // Keep a safety margin so every processed image fits before upload.
+                const maxBytes = 7.5 * 1024 * 1024;
+                let uploadCanvas = canvas;
+                let blob = null;
+                const exportJpeg = (target, quality) => new Promise((resolve, reject) => {
+                    target.toBlob(result => result ? resolve(result) : reject(new Error("Could not prepare " + file.name + " for upload.")), "image/jpeg", quality);
                 });
+                for (let attempt = 0; attempt < 4; attempt += 1) {
+                    blob = await exportJpeg(uploadCanvas, [0.88, 0.82, 0.76, 0.70][attempt]);
+                    if (blob.size <= maxBytes) break;
+                    const shrink = 0.82;
+                    const smaller = document.createElement("canvas");
+                    smaller.width = Math.max(1, Math.round(uploadCanvas.width * shrink));
+                    smaller.height = Math.max(1, Math.round(uploadCanvas.height * shrink));
+                    const smallerContext = smaller.getContext("2d");
+                    if (!smallerContext) throw new Error("Your browser could not optimize this photo.");
+                    smallerContext.drawImage(uploadCanvas, 0, 0, smaller.width, smaller.height);
+                    uploadCanvas = smaller;
+                }
+                if (!blob || blob.size > maxBytes) {
+                    throw new Error(file.name + " is too large to upload safely after compression. Please choose a smaller photo.");
+                }
                 const baseName = (file.name || "design-photo").replace(/\.[^.]+$/, "").replace(/[^a-z0-9_-]+/gi, "-");
                 return new File([blob], baseName + ".jpg", { type: "image/jpeg", lastModified: Date.now() });
             } finally {
