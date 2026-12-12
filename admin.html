@@ -1718,10 +1718,42 @@
                 });
                 label.append(radio, document.createTextNode(" Use as cover"));
                 const actions = document.createElement("div"); actions.className = "multi-image-edit";
-                if (!isExisting) {
-                    const edit = document.createElement("button"); edit.type = "button"; edit.className = "btn btn-secondary btn-small"; edit.textContent = "✂ Crop & Filter";
-                    edit.addEventListener("click", () => openPhotoEditor(index)); actions.append(edit);
+                const edit = document.createElement("button");
+                edit.type = "button";
+                edit.className = "btn btn-secondary btn-small";
+                edit.textContent = "✂ Edit, Crop & Filter";
+                if (isExisting) {
+                    edit.addEventListener("click", async () => {
+                        edit.disabled = true;
+                        const originalText = edit.textContent;
+                        edit.textContent = "Loading photo…";
+                        try {
+                            const response = await fetch(src, { mode: "cors", cache: "no-store" });
+                            if (!response.ok) throw new Error("The saved photo could not be downloaded for editing.");
+                            const blob = await response.blob();
+                            if (!blob.type.startsWith("image/")) throw new Error("This saved file is not a supported image.");
+                            const safeName = "parvathi-design-" + Date.now() + ".jpg";
+                            const file = new File([blob], safeName, { type: blob.type || "image/jpeg", lastModified: Date.now() });
+                            const wasCover = selectedCoverExistingUrl === src;
+                            selectedExistingImageUrls.splice(index, 1);
+                            selectedDesignFiles.push(file);
+                            if (wasCover) {
+                                selectedCoverExistingUrl = "";
+                                selectedCoverIndex = selectedDesignFiles.length - 1;
+                            }
+                            renderSelectedDesignPhotos();
+                            openPhotoEditor(selectedDesignFiles.length - 1);
+                        } catch (error) {
+                            console.error("Could not open saved photo in editor:", error);
+                            showMessage(adminMessage, error.message || "Could not open this saved photo. Please try again.", "error");
+                            edit.disabled = false;
+                            edit.textContent = originalText;
+                        }
+                    });
+                } else {
+                    edit.addEventListener("click", () => openPhotoEditor(index));
                 }
+                actions.append(edit);
                 const remove = document.createElement("button"); remove.type = "button"; remove.className = "btn btn-danger btn-small"; remove.textContent = "Remove";
                 remove.addEventListener("click", () => {
                     if (isExisting) {
