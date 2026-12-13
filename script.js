@@ -44,9 +44,23 @@
     hi: {loading:"डिज़ाइन लोड हो रहे हैं…",errorTitle:"अभी डिज़ाइन लोड नहीं हो सके।",errorHelp:"अपना इंटरनेट कनेक्शन जाँचें और फिर कोशिश करें।",retry:"फिर कोशिश करें",emptyTitle:"हमारी डिज़ाइन गैलरी अपडेट हो रही है।",emptyHelp:"नए डिज़ाइन जल्द दिखाई देंगे। तब तक हमारा नया काम देखने के लिए WhatsApp पर संदेश भेजें।",noMatchTitle:"आपकी पसंद से मेल खाने वाले डिज़ाइन नहीं मिले।",noMatchHelp:"दूसरी श्रेणी या खोज आज़माएँ, या फ़िल्टर हटाएँ।",clearFilters:"फ़िल्टर हटाएँ",photoUnavailable:"फ़ोटो उपलब्ध नहीं है",showing:(n,total)=>total+" डिज़ाइन में से "+n+" दिखाए जा रहे हैं",featured:"★ खास डिज़ाइन",featuredOnly:"★ केवल खास डिज़ाइन",searchLabel:"डिज़ाइन खोजें",searchPlaceholder:"डिज़ाइन खोजें…",sortLabel:"डिज़ाइन क्रमबद्ध करें",sortNewest:"नए पहले",sortOldest:"पुराने पहले",sortName:"नाम के अनुसार",like:"♡ मुझे यह डिज़ाइन पसंद है",liked:"♥ पसंद आया",enquire:"WhatsApp पर पूछताछ करें",contactUnavailable:"अभी WhatsApp नंबर उपलब्ध नहीं है।"}
   };
 
+  const galleryCategoryLabels = {
+    en: {maggam:"Maggam Work",computer:"Computer Embroidery",blouse:"Blouse Designs","designer-blouses":"Designer Blouses",designer:"Designer Wear",frocks:"Frocks",lehenga:"Designer Lehengas",bridal:"Wedding Wear",kids:"Kids Wear",saree:"Sarees & Tassels",custom:"Custom Designs"},
+    te: {maggam:"మగ్గం వర్క్",computer:"కంప్యూటర్ ఎంబ్రాయిడరీ",blouse:"బ్లౌజ్ డిజైన్లు","designer-blouses":"డిజైనర్ బ్లౌజులు",designer:"డిజైనర్ దుస్తులు",frocks:"ఫ్రాక్స్",lehenga:"డిజైనర్ లెహంగాలు",bridal:"పెళ్లి దుస్తులు",kids:"పిల్లల దుస్తులు",saree:"చీరలు మరియు టాసెల్స్",custom:"కస్టమ్ డిజైన్లు"},
+    hi: {maggam:"मग्गम वर्क",computer:"कंप्यूटर कढ़ाई",blouse:"ब्लाउज़ डिज़ाइन","designer-blouses":"डिज़ाइनर ब्लाउज़",designer:"डिज़ाइनर परिधान",frocks:"फ्रॉक",lehenga:"डिज़ाइनर लहंगे",bridal:"शादी के कपड़े",kids:"बच्चों के कपड़े",saree:"साड़ी और टैसल",custom:"कस्टम डिज़ाइन"}
+  };
+
   function applyGalleryLanguage(language) {
     const translated = galleryTextByLanguage[language] || galleryTextByLanguage.en;
     Object.keys(translated).forEach(key => { TEXT[key] = translated[key]; });
+    const labels = galleryCategoryLabels[language] || galleryCategoryLabels.en;
+    if (el.filters) {
+      el.filters.querySelectorAll("button[data-filter]").forEach(button => {
+        const key = button.dataset.filter;
+        if (key === "all") button.textContent = translated.all || "All Designs";
+        else if (labels[key]) button.textContent = labels[key];
+      });
+    }
   }
 
   const cats = window.PCCategories || (function () {
