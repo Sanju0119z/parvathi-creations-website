@@ -1117,10 +1117,27 @@ window.changeLanguage = function (language) {
   if (locationTitle) locationTitle.textContent = t.visitBoutique;
   const mapFrame = document.querySelector(".footer-map-frame iframe");
   if (mapFrame) mapFrame.title = language === "te" ? "పార్వతి క్రియేషన్స్ సమీపంలోని అబ్దుల్లాపూర్‌మెట్ మ్యాప్" : language === "hi" ? "पार्वती क्रिएशन्स के पास अब्दुल्लापुरमेट का नक्शा" : "Map of Abdullahpurmet, Hyderabad near Parvathi Creations";
-  const mapDirections = document.querySelector(".footer-map-directions");
-  if (mapDirections) mapDirections.setAttribute("aria-label", t.mapDirections);
+  document.querySelectorAll(".footer-map-directions").forEach(function (link) {
+    link.setAttribute("aria-label", t.mapDirections);
+  });
   const nav = document.querySelector(".main-nav");
   if (nav) nav.setAttribute("aria-label", language === "te" ? "ప్రధాన నావిగేషన్" : language === "hi" ? "मुख्य नेविगेशन" : "Main navigation");
+
+  // Keep customer-facing accessibility text in the same language as visible content.
+  const brandLink = document.querySelector(".brand");
+  if (brandLink) brandLink.setAttribute("aria-label", language === "te" ? "పార్వతి క్రియేషన్స్ హోమ్" : language === "hi" ? "पार्वती क्रिएशन्स होम" : "Parvathi Creations home");
+  const socialLabels = [
+    ['a[href="https://www.instagram.com/parvathicreations8/"]', language === "te" ? "పార్వతి క్రియేషన్స్ ఇన్‌స్టాగ్రామ్" : language === "hi" ? "पार्वती क्रिएशन्स इंस्टाग्राम" : "Instagram – Parvathi Creations"],
+    ['a[href="https://www.instagram.com/parvathichilakala/"]', language === "te" ? "ప్రొఫెషనల్ ఇన్‌స్టాగ్రామ్" : language === "hi" ? "प्रोफेशनल इंस्टाग्राम" : "Professional Instagram"]
+  ];
+  socialLabels.forEach(function (pair) {
+    const link = document.querySelector(".footer-links " + pair[0]);
+    if (link) link.setAttribute("aria-label", pair[1]);
+  });
+  const heroCount = document.getElementById("heroSlideCount");
+  if (heroCount) heroCount.setAttribute("aria-label", language === "te" ? "ప్రత్యేక డిజైన్ల సంఖ్య" : language === "hi" ? "खास डिज़ाइनों की संख्या" : "Featured design count");
+  const galleryStatus = document.getElementById("galleryStatus");
+  if (galleryStatus) galleryStatus.setAttribute("aria-label", language === "te" ? "గ్యాలరీ స్థితి" : language === "hi" ? "गैलरी की स्थिति" : "Gallery status");
   const pageTitles = {
     en: "Parvathi Creations | Thoughtfully Made, Beautifully Yours",
     te: "పార్వతి క్రియేషన్స్ | మీ కోసం శ్రద్ధగా రూపొందించిన డిజైన్లు",
