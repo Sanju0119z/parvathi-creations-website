@@ -592,8 +592,21 @@
     textWrap.append(heading, sub);
     label.append(textWrap);
     card.append(label);
-    /* Render saved/localized text immediately. Do not block each card on a
-       third-party translation request during the initial gallery load. */
+    /* Render saved text immediately, then translate uploaded design names/categories
+       in the background. This changes only the page, never the Supabase records. */
+    const cardLanguage = pcCurrentLanguage();
+    Promise.all([
+      pcTranslateDesignTextAsync(design.name || design.categoryLabel, cardLanguage, "name"),
+      pcTranslateDesignTextAsync(design.categoryLabel, cardLanguage, "category")
+    ]).then(([translatedName, translatedCategory]) => {
+      if (!card.isConnected || pcCurrentLanguage() !== cardLanguage) return;
+      if (translatedName) {
+        heading.textContent = translatedName;
+        img.alt = translatedName + (cardLanguage === "te" ? " డిజైన్" : cardLanguage === "hi" ? " डिज़ाइन" : " design");
+        imageButton.setAttribute("aria-label", (cardLanguage === "te" ? "డిజైన్ వివరాలు చూడండి: " : cardLanguage === "hi" ? "डिज़ाइन विवरण देखें: " : "View details for ") + translatedName);
+      }
+      if (translatedCategory) sub.textContent = translatedCategory;
+    }).catch(() => {});
 
     const actions = document.createElement("div");
     actions.className = "design-actions";
