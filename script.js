@@ -509,7 +509,11 @@
   }
   async function pcTranslateDesignTextAsync(value, language, kind) {
     const original = typeof value === "string" ? value.trim() : "";
-    if (!original || language === "en") return original;
+    if (!original) return original;
+    // English is the source language for most records. Translate only text that
+    // visibly contains Telugu/Devanagari script when English is selected.
+    const containsIndicScript = /[\u0C00-\u0C7F\u0900-\u097F]/.test(original);
+    if (language === "en" && !containsIndicScript) return original;
     const known = pcTranslateDesignText(original, language, kind);
     if (known && known !== original) return known;
     const cache = pcReadTranslationCache();
