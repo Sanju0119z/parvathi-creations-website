@@ -439,7 +439,7 @@
     category.textContent = await pcTranslateDesignTextAsync(design.categoryLabel || "", language, "category");
     title.textContent = await pcTranslateDesignTextAsync(design.name || design.categoryLabel || "Design", language, "name");
     const translatedDescription = design.description ? await pcTranslateDesignTextAsync(design.description, language, "description") : "";
-    if (!overlay.isConnected || pcCurrentLanguage() !== language) return;
+    if (pcCurrentLanguage() !== language) return;
     price.textContent = design.price ? (language === "te" ? "ధర: ₹" : language === "hi" ? "कीमत: ₹" : "Price: ₹") + design.price : "";
     code.textContent = design.code ? (language === "te" ? "డిజైన్ కోడ్: " : language === "hi" ? "डिज़ाइन कोड: " : "Design code: ") + design.code : "";
     descHeading.textContent = words.description;
