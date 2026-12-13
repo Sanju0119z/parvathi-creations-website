@@ -730,6 +730,9 @@
     if (heroSlides.length) initHeroSlider(heroSlides);
   });
 
+  // Apply the active language once this listener is registered, not only after the next manual switch.
+  document.dispatchEvent(new Event("parvathi-language-changed"));
+
   /* ---------- Homepage hero slider: only real Supabase design uploads ---------- */
   function initHeroSlider(designs) {
     const root = document.getElementById("heroSlider");
