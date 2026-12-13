@@ -386,6 +386,91 @@
     return task;
   }
 
+  /* Open the full design viewer. This function is intentionally self-contained so a gallery card never depends on a missing modal script. */
+  async function openDesignDetails(design) {
+    if (!design || !document.body) return;
+    const existing = document.querySelector(".design-details-overlay");
+    if (existing) existing.remove();
+    const language = pcCurrentLanguage();
+    const images = [...new Set([...(design.galleryImages || []), design.imageUrl].filter(url => typeof url === "string" && /^https?:\/\//i.test(url)))];
+    const overlay = document.createElement("div");
+    overlay.className = "design-details-overlay";
+    overlay.setAttribute("role", "presentation");
+    const dialog = document.createElement("section");
+    dialog.className = "design-details-dialog";
+    dialog.setAttribute("role", "dialog");
+    dialog.setAttribute("aria-modal", "true");
+    dialog.setAttribute("aria-label", design.name || design.categoryLabel || "Design details");
+    const close = document.createElement("button");
+    close.type = "button"; close.className = "design-details-close"; close.textContent = "×";
+    close.setAttribute("aria-label", language === "te" ? "మూసివేయండి" : language === "hi" ? "बंद करें" : "Close details");
+    const media = document.createElement("div"); media.className = "design-details-media";
+    const photo = document.createElement("img"); photo.className = "design-details-photo";
+    photo.alt = design.name || "Parvathi Creations design"; photo.loading = "eager"; photo.decoding = "async";
+    const thumbnails = document.createElement("div"); thumbnails.className = "design-details-thumbnails";
+    let activeIndex = 0;
+    const showPhoto = index => {
+      if (!images.length) { photo.removeAttribute("src"); photo.alt = TEXT.photoUnavailable; return; }
+      activeIndex = (index + images.length) % images.length;
+      photo.src = images[activeIndex];
+      [...thumbnails.children].forEach((button, i) => {
+        button.classList.toggle("is-active", i === activeIndex);
+        button.setAttribute("aria-pressed", String(i === activeIndex));
+      });
+    };
+    images.forEach((url, index) => {
+      const button = document.createElement("button"); button.type = "button"; button.className = "design-details-thumbnail";
+      button.setAttribute("aria-label", (language === "te" ? "ఫోటో " : language === "hi" ? "फ़ोटो " : "Photo ") + (index + 1));
+      const thumb = document.createElement("img"); thumb.src = url; thumb.alt = ""; thumb.loading = "lazy";
+      button.append(thumb); button.addEventListener("click", () => showPhoto(index)); thumbnails.append(button);
+    });
+    media.append(photo);
+    if (images.length > 1) media.append(thumbnails);
+    const info = document.createElement("div"); info.className = "design-details-info";
+    const category = document.createElement("p"); category.className = "design-details-category";
+    const title = document.createElement("h2");
+    const price = document.createElement("p"); price.className = "design-details-price";
+    const code = document.createElement("p"); code.className = "design-details-code";
+    const descHeading = document.createElement("h3");
+    const description = document.createElement("p"); description.className = "design-details-description";
+    const enquire = document.createElement("button"); enquire.type = "button"; enquire.className = "button button-dark design-details-enquire";
+    const labels = {en:{description:"Description",enquire:"Enquire on WhatsApp",unavailable:"Description not provided yet."},te:{description:"వివరణ",enquire:"వాట్సాప్‌లో వివరాలు అడగండి",unavailable:"వివరణ ఇంకా జోడించలేదు."},hi:{description:"विवरण",enquire:"WhatsApp पर पूछताछ करें",unavailable:"विवरण अभी उपलब्ध नहीं है।"}};
+    const words = labels[language] || labels.en;
+    category.textContent = await pcTranslateDesignTextAsync(design.categoryLabel || "", language, "category");
+    title.textContent = await pcTranslateDesignTextAsync(design.name || design.categoryLabel || "Design", language, "name");
+    const translatedDescription = design.description ? await pcTranslateDesignTextAsync(design.description, language, "description") : "";
+    if (!overlay.isConnected || pcCurrentLanguage() !== language) return;
+    price.textContent = design.price ? (language === "te" ? "ధర: ₹" : language === "hi" ? "कीमत: ₹" : "Price: ₹") + design.price : "";
+    code.textContent = design.code ? (language === "te" ? "డిజైన్ కోడ్: " : language === "hi" ? "डिज़ाइन कोड: " : "Design code: ") + design.code : "";
+    descHeading.textContent = words.description;
+    description.textContent = translatedDescription || words.unavailable;
+    enquire.textContent = words.enquire;
+    enquire.addEventListener("click", () => openWhatsApp(design));
+    info.append(category, title);
+    if (design.price) info.append(price);
+    if (design.code) info.append(code);
+    info.append(descHeading, description, enquire);
+    dialog.append(close, media, info); overlay.append(dialog);
+    const previousOverflow = document.body.style.overflow;
+    const closeModal = () => { overlay.remove(); document.body.style.overflow = previousOverflow; document.removeEventListener("keydown", onKeyDown); };
+    const onKeyDown = event => {
+      if (event.key === "Escape") closeModal();
+      if (event.key === "ArrowRight" && images.length > 1) showPhoto(activeIndex + 1);
+      if (event.key === "ArrowLeft" && images.length > 1) showPhoto(activeIndex - 1);
+      if (event.key === "Tab") {
+        const focusable = [...dialog.querySelectorAll("button:not([disabled])")];
+        if (!focusable.length) return;
+        if (event.shiftKey && document.activeElement === focusable[0]) { event.preventDefault(); focusable[focusable.length - 1].focus(); }
+        else if (!event.shiftKey && document.activeElement === focusable[focusable.length - 1]) { event.preventDefault(); focusable[0].focus(); }
+      }
+    };
+    close.addEventListener("click", closeModal);
+    overlay.addEventListener("click", event => { if (event.target === overlay) closeModal(); });
+    document.addEventListener("keydown", onKeyDown);
+    document.body.append(overlay); document.body.style.overflow = "hidden";
+    showPhoto(0); close.focus();
+  }
+
   function buildCard(design) {
     const card = document.createElement("article");
     card.className = "collection-card uploaded-design";
