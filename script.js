@@ -299,7 +299,17 @@
         "Seasonal homepage greeting":"పండుగ సందర్భంగా హోమ్‌పేజీలో చూపించే శుభాకాంక్షల సందేశం.",
         "#Stitching only. Lavender Pearl Blouse details: Sleeves: Sheer puff organza with scattered floral embroidery and wide embroidered cuffs. Back: Deep U-cut with a pearl border, dori tie-up with fabric latkans, and a lower button placket.":"కుట్టు మాత్రమే. లావెండర్ పెర్ల్ బ్లౌజ్ వివరాలు: చేతులు: అక్కడక్కడా పూల ఎంబ్రాయిడరీతో పారదర్శక ఆర్గన్జా పఫ్ స్లీవ్స్, వెడల్పైన ఎంబ్రాయిడరీ కఫ్స్. వెనుక భాగం: లోతైన U-కట్, ముత్యాల అంచు, దోరీ టై-అప్‌తో పాటు ఫాబ్రిక్ లట్కన్స్, కింద బటన్ల పట్టీ.",
         "Customized according to measurements Design: Pastel yellow designer blouse with colorful floral embroidery. Neckline: Square neck with a scalloped border in the front, and a deep cut with gold dori and beaded tassels in the back. Finishing: Neat scalloped borders on the neckline, back, and sleeves. Sleeves: Elbow-length sleeves with matching floral threadwork and scalloped hems.":"కొలతలకు అనుగుణంగా కస్టమైజ్ చేయవచ్చు. డిజైన్: రంగురంగుల పూల ఎంబ్రాయిడరీతో పాస్టెల్ పసుపు రంగు డిజైనర్ బ్లౌజ్. మెడ డిజైన్: ముందు భాగంలో స్కాలోప్ అంచుతో చతురస్రాకార మెడ; వెనుక భాగంలో లోతైన కట్‌తో బంగారు దోరీ మరియు పూసల టాసెల్స్. ఫినిషింగ్: మెడ, వెనుక భాగం మరియు చేతుల వద్ద చక్కని స్కాలోప్ అంచులు. చేతులు: మ్యాచింగ్ పూల దారపు పనితో మోచేతి వరకు ఉండే స్లీవ్స్, స్కాలోప్ అంచులతో.",
-        "Saree with a dual-silk border and a rich, heavy look.":"డ్యూయల్ సిల్క్ బోర్డర్‌తో, హెవీ లుక్ కలిగిన చీర."
+        "Saree with a dual-silk border and a rich, heavy look.":"డ్యూయల్ సిల్క్ బోర్డర్‌తో, హెవీ లుక్ కలిగిన చీర.",
+        "Round-Neck Floral Computer Embroidery Work":"గుండ్రని మెడ పూల కంప్యూటర్ ఎంబ్రాయిడరీ వర్క్",
+        "Scallop Sweetheart Maggam Work":"స్కాలోప్ హార్ట్ నెక్ మగ్గం వర్క్",
+        "Collar neck  anarkali":"కాలర్ నెక్ అనార్కలి",
+        "Nila lehanga":"నీల లెహంగా",
+        "Kiara lehanga":"కియారా లెహంగా",
+        "Lotus Cutwork design":"తామర కట్‌వర్క్ డిజైన్",
+        "Kalyani scallop blouse":"కళ్యాణి స్కాలోప్ బ్లౌజ్",
+        "Scalloped Keyhole Back":"స్కాలోప్ కీహోల్ బ్యాక్",
+        "Square flower tassels":"చతురస్ర పూల టాసెల్స్",
+        "Butterfly tassels":"సీతాకోకచిలుక టాసెల్స్"
       },
       hi: {
         "Long frock":"लंबी फ्रॉक",
@@ -317,7 +327,17 @@
         "Seasonal homepage greeting":"त्योहार के अवसर पर होमपेज पर दिखाया जाने वाला शुभकामना संदेश।",
         "#Stitching only. Lavender Pearl Blouse details: Sleeves: Sheer puff organza with scattered floral embroidery and wide embroidered cuffs. Back: Deep U-cut with a pearl border, dori tie-up with fabric latkans, and a lower button placket.":"केवल सिलाई। लैवेंडर पर्ल ब्लाउज़ का विवरण: आस्तीन: जगह-जगह फूलों की कढ़ाई वाला पारदर्शी ऑर्गेंज़ा पफ स्टाइल और चौड़े कढ़ाईदार कफ। पीछे: गहरी U-कट नेकलाइन, मोतियों की बॉर्डर, डोरी टाई-अप के साथ कपड़े की लटकन और नीचे बटनों की पट्टी।",
         "Customized according to measurements Design: Pastel yellow designer blouse with colorful floral embroidery. Neckline: Square neck with a scalloped border in the front, and a deep cut with gold dori and beaded tassels in the back. Finishing: Neat scalloped borders on the neckline, back, and sleeves. Sleeves: Elbow-length sleeves with matching floral threadwork and scalloped hems.":"नाप के अनुसार कस्टमाइज़ किया जा सकता है। डिज़ाइन: रंगीन फूलों की कढ़ाई वाला हल्का पेस्टल पीला डिज़ाइनर ब्लाउज़। गला: सामने स्कैलप बॉर्डर वाला चौकोर गला और पीछे गहरी कट डिज़ाइन के साथ सुनहरी डोरी व मोतियों की लटकन। फिनिशिंग: गले, पीछे और आस्तीन पर साफ़ स्कैलप बॉर्डर। आस्तीन: मैचिंग फूलों की धागे वाली कढ़ाई और स्कैलप किनारों के साथ कोहनी तक की आस्तीन।",
-        "Saree with a dual-silk border and a rich, heavy look.":"डुअल सिल्क बॉर्डर वाली साड़ी, हैवी लुक के साथ।"
+        "Saree with a dual-silk border and a rich, heavy look.":"डुअल सिल्क बॉर्डर वाली साड़ी, हैवी लुक के साथ।",
+        "Round-Neck Floral Computer Embroidery Work":"गोल गले का फूलों वाला कंप्यूटर एम्ब्रॉयडरी वर्क",
+        "Scallop Sweetheart Maggam Work":"स्कैलप हार्ट-नेक मग्गम वर्क",
+        "Collar neck  anarkali":"कॉलर नेक अनारकली",
+        "Nila lehanga":"नीला लहंगा",
+        "Kiara lehanga":"कियारा लहंगा",
+        "Lotus Cutwork design":"कमल कटवर्क डिज़ाइन",
+        "Kalyani scallop blouse":"कल्याणी स्कैलप ब्लाउज़",
+        "Scalloped Keyhole Back":"स्कैलप्ड कीहोल बैक",
+        "Square flower tassels":"चौकोर फूलों वाली लटकन",
+        "Butterfly tassels":"तितली वाली लटकन"
       }
     };
     if (publishedDesignTranslations[language] && publishedDesignTranslations[language][normalisedOriginal]) return publishedDesignTranslations[language][normalisedOriginal];
@@ -501,7 +521,7 @@
 
   /* Automatic translation for new and edited gallery content. Results are cached per
      language and source text, so future admin uploads need no manual translation. */
-  const PC_TRANSLATION_CACHE_KEY = "pcAutoTranslationCacheV1";
+  const PC_TRANSLATION_CACHE_KEY = "pcAutoTranslationCacheV2";
   const pcTranslationPending = new Map();
   function pcReadTranslationCache() {
     try { const value = JSON.parse(localStorage.getItem(PC_TRANSLATION_CACHE_KEY) || "{}"); return value && typeof value === "object" ? value : {}; }
@@ -522,7 +542,8 @@
     if (pcTranslationPending.has(key)) return pcTranslationPending.get(key);
     const task = (async () => {
       try {
-        const endpoint = "https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl=" + encodeURIComponent(language) + "&dt=t&q=" + encodeURIComponent(original);
+        const sourceLanguage = /[\u0C00-\u0C7F]/.test(original) ? "te" : /[\u0900-\u097F]/.test(original) ? "hi" : "en";
+        const endpoint = "https://translate.googleapis.com/translate_a/single?client=gtx&sl=" + sourceLanguage + "&tl=" + encodeURIComponent(language) + "&dt=t&q=" + encodeURIComponent(original);
         const controller = new AbortController();
         const timer = window.setTimeout(() => controller.abort(), 15000);
         let response;
