@@ -744,7 +744,8 @@
       el.recent.textContent = state.view === "recent" ? t.recentOn : t.recent;
     }
     if (state.status !== "loading" && el.grid) render();
-    if (heroSlides.length) initHeroSlider(heroSlides);
+    // Re-render even an empty hero list so its local fallback copy follows the selected language.
+    initHeroSlider(heroSlides);
   });
 
   // Apply the active language once this listener is registered, not only after the next manual switch.
