@@ -129,6 +129,24 @@ window.changeLanguage = function (language) {
   document.querySelectorAll(".footer-map-directions").forEach(function (link) {
     link.setAttribute("aria-label", t.mapDirections);
   });
+  const footerCall = document.querySelector('.footer-links a[href^="tel:"]');
+  if (footerCall) {
+    footerCall.textContent = t.call;
+    footerCall.setAttribute("aria-label", t.call);
+  }
+  const footerEmail = document.querySelector('.footer-links a[href^="mailto:"]');
+  if (footerEmail) {
+    footerEmail.textContent = t.email;
+    footerEmail.setAttribute("aria-label", t.email);
+  }
+  const footerSocialLinks = [
+    ['a[href="https://www.instagram.com/parvathicreations8/"]', t.instagramBrand],
+    ['a[href="https://www.instagram.com/parvathichilakala/"]', t.instagramProfessional]
+  ];
+  footerSocialLinks.forEach(function (pair) {
+    const link = document.querySelector(".footer-links " + pair[0]);
+    if (link) link.textContent = pair[1] + " ↗";
+  });
   const nav = document.querySelector(".main-nav");
   if (nav) nav.setAttribute("aria-label", language === "te" ? "ప్రధాన నావిగేషన్" : language === "hi" ? "मुख्य नेविगेशन" : "Main navigation");
 
