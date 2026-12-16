@@ -712,7 +712,20 @@
       el.recent.classList.toggle("active", state.view === "recent");
     }
     el.grid.setAttribute("aria-busy", String(state.status === "loading"));
-    if (state.status === "loading") { setStatus("loading", TEXT.loading); el.count.textContent = ""; return; }
+    if (state.status === "loading") {
+      setStatus("loading", TEXT.loading);
+      el.count.textContent = "";
+      const skeletons = document.createDocumentFragment();
+      for (let i = 0; i < 6; i++) {
+        const card = document.createElement("div");
+        card.className = "collection-skeleton";
+        card.setAttribute("aria-hidden", "true");
+        card.innerHTML = '<span class="skeleton-photo"></span><span class="skeleton-line skeleton-title"></span><span class="skeleton-line skeleton-caption"></span>';
+        skeletons.append(card);
+      }
+      el.grid.append(skeletons);
+      return;
+    }
     if (state.status === "error") { setStatus("error", TEXT.errorTitle, TEXT.errorHelp, TEXT.retry, loadDesigns); el.count.textContent = ""; return; }
     if (!state.designs.length) { setStatus("empty", TEXT.emptyTitle, TEXT.emptyHelp); el.count.textContent = ""; return; }
     if (state.offlineFallback) {
