@@ -823,8 +823,9 @@
       if (fallbackKicker) fallbackKicker.textContent = fallbackLanguage === "te" ? "శ్రద్ధతో రూపొందించాం" : fallbackLanguage === "hi" ? "सावधानी से बनाया गया" : "MADE WITH CARE";
       if (dots) dots.replaceChildren();
       if (count) count.textContent = "";
+      // Keep the fallback kicker translated; do not overwrite the localized label.
       const kicker = root.querySelector(".hero-slide-kicker");
-      if (kicker) kicker.textContent = "PARVATHI CREATIONS";
+      if (kicker) kicker.textContent = fallbackLanguage === "te" ? "శ్రద్ధతో రూపొందించాం" : fallbackLanguage === "hi" ? "सावधानी से बनाया गया" : "MADE WITH CARE";
       [document.getElementById("heroSlidePrev"), document.getElementById("heroSlideNext")].forEach(button => {
         if (button) button.hidden = true;
       });
