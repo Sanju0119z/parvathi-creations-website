@@ -818,6 +818,9 @@
       const fallbackLanguage = pcCurrentLanguage();
       if (name) name.textContent = fallbackLanguage === "te" ? "మీ కోసం శ్రద్ధగా రూపొందించిన డిజైన్లు" : fallbackLanguage === "hi" ? "आपके लिए प्यार से तैयार डिज़ाइन" : "Thoughtfully Made, Beautifully Yours";
       if (category) category.textContent = fallbackLanguage === "te" ? "కస్టమ్ కుట్టు మరియు ప్రత్యేక దుస్తులు" : fallbackLanguage === "hi" ? "कस्टम सिलाई और खास परिधान" : "Custom stitching & occasionwear";
+      image.alt = fallbackLanguage === "te" ? "పార్వతి క్రియేషన్స్ బుటిక్ డిజైన్" : fallbackLanguage === "hi" ? "पार्वती क्रिएशन्स बुटीक डिज़ाइन" : "Parvathi Creations boutique design";
+      const fallbackKicker = root.querySelector(".hero-slide-kicker");
+      if (fallbackKicker) fallbackKicker.textContent = fallbackLanguage === "te" ? "శ్రద్ధతో రూపొందించాం" : fallbackLanguage === "hi" ? "सावधानी से बनाया गया" : "MADE WITH CARE";
       if (dots) dots.replaceChildren();
       if (count) count.textContent = "";
       const kicker = root.querySelector(".hero-slide-kicker");
@@ -878,10 +881,32 @@
         heroSlideTimer = window.setInterval(() => move(1), 5500);
       }
     }
-    root.addEventListener("mouseenter", () => { if (heroSlideTimer) window.clearInterval(heroSlideTimer); heroSlideTimer = null; });
-    root.addEventListener("mouseleave", restartTimer);
-    root.addEventListener("focusin", () => { if (heroSlideTimer) window.clearInterval(heroSlideTimer); heroSlideTimer = null; });
-    root.addEventListener("focusout", restartTimer);
+    // Assign handlers instead of stacking listeners each time the language or data refreshes.
+    root.onmouseenter = () => { if (heroSlideTimer) window.clearInterval(heroSlideTimer); heroSlideTimer = null; };
+    root.onmouseleave = restartTimer;
+    root.onfocusin = () => { if (heroSlideTimer) window.clearInterval(heroSlideTimer); heroSlideTimer = null; };
+    root.onfocusout = restartTimer;
+
+    // Support natural horizontal swipes on phones without interfering with vertical scrolling.
+    if (!root.dataset.pcSwipeBound) {
+      let swipeStart = null;
+      root.addEventListener("pointerdown", event => {
+        if (event.pointerType === "mouse") return;
+        swipeStart = { x: event.clientX, y: event.clientY };
+      }, { passive: true });
+      root.addEventListener("pointerup", event => {
+        if (!swipeStart) return;
+        const dx = event.clientX - swipeStart.x;
+        const dy = event.clientY - swipeStart.y;
+        swipeStart = null;
+        if (Math.abs(dx) >= 48 && Math.abs(dx) > Math.abs(dy) * 1.25) {
+          move(dx < 0 ? 1 : -1);
+          restartTimer();
+        }
+      }, { passive: true });
+      root.addEventListener("pointercancel", () => { swipeStart = null; }, { passive: true });
+      root.dataset.pcSwipeBound = "true";
+    }
     showSlide();
     restartTimer();
   }
