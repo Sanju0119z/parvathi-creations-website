@@ -220,19 +220,26 @@
     trackInterest("enquiry", design);
     const popup = window.open("about:blank", "_blank");
     if (popup) popup.opener = null;
-    const language = pcCurrentLanguage();
+    const language = document.documentElement.lang || "en";
     const [translatedName, translatedCategory, translatedDescription] = await Promise.all([
       pcTranslateDesignTextAsync(design.name || design.categoryLabel, language, "name"),
       pcTranslateDesignTextAsync(design.categoryLabel, language, "category"),
       design.description ? pcTranslateDesignTextAsync(design.description, language, "description") : Promise.resolve("")
     ]);
-    if (pcCurrentLanguage() !== language) { if (popup && !popup.closed) popup.close(); return; }
-    const parts = [pcUiText("message") + translatedName + " (" + translatedCategory + ")."];
-    if (design.code) parts.push(pcUiText("code") + design.code + ".");
-    if (design.price) parts.push(pcUiText("price") + design.price);
-    if (translatedDescription) parts.push(pcUiText("description") + translatedDescription);
-    parts.push(pcCurrentLanguage() === "te" ? "చిత్రం: " + design.imageUrl : pcCurrentLanguage() === "hi" ? "तस्वीर: " + design.imageUrl : "Image: " + design.imageUrl);
-    parts.push(pcUiText("details"));
+    if ((document.documentElement.lang || "en") !== language) { if (popup && !popup.closed) popup.close(); return; }
+    const messageText = {
+      en: { message: "I'm interested in ", code: "Design code: ", price: "Price: ", description: "Details: ", details: "Please share more information.", image: "Image: " },
+      te: { message: "నాకు ఈ డిజైన్ కావాలి: ", code: "డిజైన్ కోడ్: ", price: "ధర: ", description: "వివరాలు: ", details: "దయచేసి మరిన్ని వివరాలు పంపండి.", image: "చిత్రం: " },
+      hi: { message: "मुझे यह डिज़ाइन पसंद है: ", code: "डिज़ाइन कोड: ", price: "कीमत: ", description: "विवरण: ", details: "कृपया अधिक जानकारी भेजें।", image: "तस्वीर: " }
+    }[language] || {
+      message: "I'm interested in ", code: "Design code: ", price: "Price: ", description: "Details: ", details: "Please share more information.", image: "Image: "
+    };
+    const parts = [messageText.message + translatedName + " (" + translatedCategory + ")."];
+    if (design.code) parts.push(messageText.code + design.code + ".");
+    if (design.price) parts.push(messageText.price + design.price);
+    if (translatedDescription) parts.push(messageText.description + translatedDescription);
+    parts.push(messageText.image + design.imageUrl);
+    parts.push(messageText.details);
     const whatsappUrl = "https://wa.me/" + WHATSAPP_NUMBER + "?text=" + encodeURIComponent(parts.join(" "));
     if (popup && !popup.closed) popup.location.href = whatsappUrl;
     else window.location.href = whatsappUrl;
