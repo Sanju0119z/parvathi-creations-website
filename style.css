@@ -345,3 +345,15 @@ button,a,.button,.header-cta,.footer-map-directions{-webkit-tap-highlight-color:
 .pc-photo-viewer-details{min-height:42px;padding:0 22px;border:1px solid #d6b36c;border-radius:3px;background:#6a1730;color:#fff;font:600 13px/1.2 inherit;cursor:pointer}
 .pc-photo-viewer button:focus-visible{outline:3px solid #e4c37e;outline-offset:3px}
 @media(max-width:480px){.pc-photo-viewer-top,.pc-photo-viewer-bottom{padding-left:12px;padding-right:12px}.pc-photo-viewer-bottom{gap:9px}.pc-photo-viewer-hint{display:none}.pc-photo-viewer-arrow{width:36px;height:48px}}
+
+
+/* Accessible, boutique-coloured skeleton loading cards */
+.collection-skeleton{min-width:0;display:flex;flex-direction:column;gap:10px;pointer-events:none}
+.skeleton-photo,.skeleton-line{display:block;position:relative;overflow:hidden;background:#eee5df}
+.skeleton-photo{height:var(--card-h,clamp(190px,23vw,315px));border-radius:2px}
+.skeleton-line{height:12px;border-radius:3px}
+.skeleton-title{width:72%;margin-top:4px}
+.skeleton-caption{width:43%;height:9px}
+.skeleton-photo::after,.skeleton-line::after{content:"";position:absolute;inset:0;transform:translateX(-100%);background:linear-gradient(90deg,transparent,rgba(255,255,255,.72),transparent);animation:pc-skeleton-shimmer 1.35s ease-in-out infinite}
+@keyframes pc-skeleton-shimmer{100%{transform:translateX(100%)}}
+@media(prefers-reduced-motion:reduce){.skeleton-photo::after,.skeleton-line::after{animation:none;transform:none;background:rgba(255,255,255,.28)}}
