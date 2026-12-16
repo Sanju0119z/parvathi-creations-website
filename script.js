@@ -699,7 +699,15 @@
 
   function render() {
     syncControls();
-    el.grid.replaceChildren();
+    // During a refresh, keep the last successful gallery visible until the new data is ready.
+    // This avoids a blank flash and lets the skeleton cards hand off smoothly to fresh cards.
+    if (state.status !== "loading" || !el.grid.querySelector(".collection-card")) {
+      el.grid.replaceChildren();
+      el.grid.classList.remove("is-refreshing");
+    } else {
+      el.grid.querySelectorAll(".collection-skeleton").forEach(node => node.remove());
+      el.grid.classList.add("is-refreshing");
+    }
     if (el.saved && el.recent) {
       const lang = pcCurrentLanguage();
       const labels = {en:{saved:"♡ Saved designs",recent:"◷ Recently viewed",savedOn:"♥ Showing saved designs",recentOn:"◷ Showing recently viewed"},te:{saved:"♡ సేవ్ చేసిన డిజైన్లు",recent:"◷ ఇటీవల చూసినవి",savedOn:"♥ సేవ్ చేసిన డిజైన్లు",recentOn:"◷ ఇటీవల చూసినవి"},hi:{saved:"♡ सेव किए डिज़ाइन",recent:"◷ हाल ही में देखे",savedOn:"♥ सेव किए डिज़ाइन",recentOn:"◷ हाल ही में देखे"}};
@@ -716,7 +724,8 @@
       setStatus("loading", TEXT.loading);
       el.count.textContent = "";
       const skeletons = document.createDocumentFragment();
-      for (let i = 0; i < 6; i++) {
+      const skeletonCount = el.grid.querySelector(".collection-card") ? 3 : 6;
+      for (let i = 0; i < skeletonCount; i++) {
         const card = document.createElement("div");
         card.className = "collection-skeleton";
         card.setAttribute("aria-hidden", "true");
@@ -831,6 +840,10 @@
     });
     function showSlide() {
       const design = slides[heroSlideIndex];
+      // Restart the entrance animation for each manual or automatic slide change.
+      root.classList.remove("is-transitioning");
+      void root.offsetWidth;
+      root.classList.add("is-transitioning");
       const kicker = root.querySelector(".hero-slide-kicker");
       const activeLanguage = pcCurrentLanguage();
       if (kicker) kicker.textContent = design.isFestivalBanner
