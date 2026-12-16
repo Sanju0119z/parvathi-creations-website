@@ -932,7 +932,8 @@
       state.designs = cached.filter(d => !d.hidden && d.imageUrl && !d.isFestivalBanner);
       state.offlineFallback = false;
       initHeroSlider(cached.filter(d => !d.hidden && d.imageUrl));
-      state.status = "ready";
+      // Keep cached cards on screen, but show a small skeleton handoff while fresh data is fetched.
+      state.status = "loading";
       render();
     } else {
       state.status = "loading";
