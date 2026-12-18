@@ -379,23 +379,3 @@ button,a,.button,.header-cta,.footer-map-directions{-webkit-tap-highlight-color:
  .hero-slider.is-transitioning .hero-slide-image,.hero-slider.is-transitioning .hero-slide-caption{animation:none}
 }
 
-
-/* Script-aware typography: Telugu and Devanagari need their own glyph fonts and looser line metrics. */
-html[lang="te"]{--sans:"Noto Sans Telugu","Noto Sans",Arial,sans-serif;--serif:"Noto Serif Telugu","Noto Sans Telugu",serif}
-html[lang="hi"]{--sans:"Noto Sans Devanagari","Noto Sans",Arial,sans-serif;--serif:"Noto Serif Devanagari","Noto Sans Devanagari",serif}
-html[lang="te"] body,html[lang="hi"] body{font-synthesis:none}
-html[lang="te"] .hero h1,html[lang="te"] .section-heading-row h2,html[lang="te"] .craft-copy h2,html[lang="te"] .services-heading h2,html[lang="te"] .contact-band h2,
-html[lang="hi"] .hero h1,html[lang="hi"] .section-heading-row h2,html[lang="hi"] .craft-copy h2,html[lang="hi"] .services-heading h2,html[lang="hi"] .contact-band h2{letter-spacing:0;line-height:1.45;overflow:visible}
-html[lang="te"] .hero-description,html[lang="te"] .section-heading-row>p,html[lang="te"] .craft-copy>p,html[lang="te"] .services-heading>p,html[lang="te"] .contact-band>p,
-html[lang="hi"] .hero-description,html[lang="hi"] .section-heading-row>p,html[lang="hi"] .craft-copy>p,html[lang="hi"] .services-heading>p,html[lang="hi"] .contact-band>p{line-height:2}
-html[lang="te"] .eyebrow,html[lang="hi"] .eyebrow{letter-spacing:.04em;line-height:2}
-html[lang="te"] .main-nav a,html[lang="hi"] .main-nav a,html[lang="te"] .header-cta,html[lang="hi"] .header-cta{letter-spacing:0;line-height:1.7}
-html[lang="te"] .hero-slide-name,html[lang="hi"] .hero-slide-name{line-height:1.45;letter-spacing:0}
-html[lang="te"] .service-list h3,html[lang="hi"] .service-list h3{line-height:1.8}
-html[lang="te"] .footer-map-heading h2,html[lang="hi"] .footer-map-heading h2{line-height:1.5;letter-spacing:0}
-@media(max-width:620px){
- html[lang="te"] .hero h1,html[lang="hi"] .hero h1{line-height:1.5;font-size:clamp(34px,10vw,48px)}
- html[lang="te"] .section-heading-row h2,html[lang="hi"] .section-heading-row h2,html[lang="te"] .craft-copy h2,html[lang="hi"] .craft-copy h2,html[lang="te"] .services-heading h2,html[lang="hi"] .services-heading h2,html[lang="te"] .contact-band h2,html[lang="hi"] .contact-band h2{line-height:1.55}
- html[lang="te"] .hero-slide-caption,html[lang="hi"] .hero-slide-caption{gap:8px}
- html[lang="te"] .main-nav a,html[lang="hi"] .main-nav a{font-size:11px}
-}
