@@ -379,3 +379,31 @@ button,a,.button,.header-cta,.footer-map-directions{-webkit-tap-highlight-color:
  .hero-slider.is-transitioning .hero-slide-image,.hero-slider.is-transitioning .hero-slide-caption{animation:none}
 }
 
+
+/* Delightful boutique interactions inspired by the supplied motion reference */
+@media (hover:hover) and (pointer:fine) {
+  .header-cta,.hero-copy .button,.contact-band .button,.design-enquire {
+    transform:translate(var(--pc-mx,0),var(--pc-my,0));
+    transition:transform .22s cubic-bezier(.2,.75,.25,1),background .22s,color .22s,border-color .22s,box-shadow .22s;
+  }
+  .pc-magnetic-active { box-shadow:0 9px 22px rgba(93,28,48,.14); }
+  .gallery-search { transition:flex-grow .28s ease,box-shadow .22s ease,border-color .22s ease; }
+}
+.gallery-search:focus,.gallery-search.pc-search-active { border-color:#a66a58;box-shadow:0 0 0 3px rgba(166,106,88,.12); }
+.gallery-filters .filter-btn { transform:translateZ(0);transition:background .32s cubic-bezier(.2,.8,.2,1),color .25s,border-color .25s,transform .32s cubic-bezier(.2,.8,.2,1),box-shadow .25s; }
+.gallery-filters .filter-btn.active { box-shadow:0 4px 12px rgba(105,27,49,.16); }
+.gallery-filters .filter-btn.pc-tap-pop,.gallery-tools button.pc-tap-pop { animation:pc-toggle-squash .38s cubic-bezier(.2,.8,.2,1); }
+@keyframes pc-toggle-squash { 0%,100%{transform:scale(1)}38%{transform:scale(1.075,.91)}68%{transform:scale(.98,1.035)} }
+.design-like { position:relative;overflow:hidden; }
+.design-like.pc-heart-pop::after { content:"♥";position:absolute;left:50%;top:50%;font-size:23px;line-height:1;color:#b52e55;pointer-events:none;transform:translate(-50%,-50%) scale(.2);opacity:0;animation:pc-liquid-heart .58s cubic-bezier(.16,.82,.25,1) both; }
+.design-like.is-liked { transition:background .28s,border-color .28s,color .28s; }
+@keyframes pc-liquid-heart { 0%{opacity:0;transform:translate(-50%,-50%) scale(.2)}35%{opacity:.9;transform:translate(-50%,-50%) scale(1.45,.78)}65%{opacity:.65;transform:translate(-50%,-65%) scale(1.05,1.18)}100%{opacity:0;transform:translate(-50%,-95%) scale(.85,1.25)} }
+.design-image-trigger { overflow:hidden; }
+.design-image-trigger.pc-image-open img { animation:pc-image-open .46s cubic-bezier(.2,.7,.2,1); }
+@keyframes pc-image-open { 0%{transform:scale(1)}45%{transform:scale(1.035)}100%{transform:scale(1)} }
+.pc-photo-viewer { animation:pc-viewer-enter .28s ease both; }
+@keyframes pc-viewer-enter { from{opacity:0}to{opacity:1} }
+@media(prefers-reduced-motion:reduce) {
+ .gallery-filters .filter-btn,.gallery-search,.header-cta,.hero-copy .button,.contact-band .button,.design-enquire {transition:none!important;transform:none!important}
+ .pc-tap-pop,.pc-heart-pop::after,.pc-image-open img,.pc-photo-viewer {animation:none!important}
+}
