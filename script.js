@@ -545,7 +545,8 @@
     const containsIndicScript = /[\u0C00-\u0C7F\u0900-\u097F]/.test(original);
     if (language === "en" && !containsIndicScript) return original;
     const known = pcTranslateDesignText(original, language, kind);
-    if (known && known !== original) return known;
+    // A phrase match may translate only one word in a longer title or description.
+    // Always try the full-text translator first; use the local phrase map only as fallback.
     const cache = pcReadTranslationCache();
     const key = language + "|" + original;
     if (cache[key]) return cache[key];
