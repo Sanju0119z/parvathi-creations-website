@@ -357,7 +357,7 @@ button,a,.button,.header-cta,.footer-map-directions{-webkit-tap-highlight-color:
 .collection-skeleton.is-leaving{opacity:0;transform:translateY(-7px)}
 .skeleton-photo::after,.skeleton-line::after{content:"";position:absolute;inset:0;transform:translateX(-100%);background:linear-gradient(90deg,transparent,rgba(255,255,255,.72),transparent);animation:pc-skeleton-shimmer 1.35s ease-in-out infinite}
 @keyframes pc-skeleton-shimmer{100%{transform:translateX(100%)}}
-@media(prefers-reduced-motion:reduce){.skeleton-photo::after,.skeleton-line::after{animation:none;transform:none;background:rgba(255,255,255,.28)}}
+@media(prefers-reduced-motion:reduce){.skeleton-photo::after,.skeleton-line::after{animation:none;transform:none;background:rgba(255,255,255,.28)}.collection-skeleton{transition:none}.collection-skeleton.is-leaving{opacity:1;transform:none}}
 
 
 /* Smooth gallery handoff and editorial hero transitions */
