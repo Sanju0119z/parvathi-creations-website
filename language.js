@@ -53,8 +53,10 @@ window.changeLanguage = function (language) {
   document.querySelectorAll("[data-en]").forEach(function (element) {
     const translated = element.getAttribute("data-" + language);
     const fallback = element.getAttribute("data-en");
-    if (translated !== null) element.innerHTML = translated;
-    else if (fallback !== null) element.innerHTML = fallback;
+    // Translation attributes contain customer-facing text, not executable markup.
+    // Use textContent so a translated label cannot remove icons or inject HTML.
+    if (translated !== null) element.textContent = translated;
+    else if (fallback !== null) element.textContent = fallback;
   });
 
   const navKeys = ["home", "collection", "craft", "services", "contact"];
