@@ -727,7 +727,7 @@
     if (state.status === "loading") {
       const hasCards = !!el.grid.querySelector(".collection-card");
       if (hasCards) {
-        el.grid.querySelectorAll(".collection-skeleton").forEach(node => node.remove());
+        // Keep both the last successful cards and their loading placeholders visible.
         el.grid.classList.add("is-refreshing");
       } else {
         el.grid.querySelectorAll(".collection-card").forEach(node => node.remove());
@@ -751,9 +751,21 @@
     el.grid.setAttribute("aria-busy", String(state.status === "loading"));
     if (state.status === "loading") {
       setStatus("loading", TEXT.loading);
-      el.count.textContent = "";
+      // Render a cached catalogue immediately when available. Never leave returning
+      // customers staring at placeholders while the fresh Supabase request runs.
+      const cachedList = state.designs.length ? visibleDesigns() : [];
+      el.grid.querySelectorAll(".collection-card").forEach(node => node.remove());
+      if (cachedList.length) {
+        const cachedCards = document.createDocumentFragment();
+        cachedList.forEach(design => cachedCards.append(buildCard(design)));
+        const firstSkeleton = el.grid.querySelector(".collection-skeleton");
+        el.grid.insertBefore(cachedCards, firstSkeleton || null);
+        el.count.textContent = TEXT.showing(cachedList.length, state.designs.length);
+      } else {
+        el.count.textContent = "";
+      }
       const skeletons = document.createDocumentFragment();
-      const targetSkeletonCount = el.grid.querySelector(".collection-card") ? 3 : 6;
+      const targetSkeletonCount = cachedList.length ? 3 : 6;
       const existingSkeletonCount = el.grid.querySelectorAll(".collection-skeleton").length;
       const skeletonCount = Math.max(0, targetSkeletonCount - existingSkeletonCount);
       for (let i = 0; i < skeletonCount; i++) {
