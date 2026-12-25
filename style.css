@@ -362,7 +362,7 @@ button,a,.button,.header-cta,.footer-map-directions{-webkit-tap-highlight-color:
 
 /* Smooth gallery handoff and editorial hero transitions */
 .collection-grid{transition:opacity .28s ease,filter .28s ease}
-.collection-grid.is-refreshing .collection-card{opacity:.38;filter:blur(1px);pointer-events:none;transition:opacity .28s ease,filter .28s ease}
+.collection-grid.is-refreshing .collection-card{opacity:1;filter:none;pointer-events:auto;transition:opacity .28s ease,filter .28s ease}
 .collection-grid.is-refreshing .collection-skeleton{animation:pc-skeleton-arrive .35s ease both}
 @keyframes pc-skeleton-arrive{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
 .hero-slider.is-transitioning .hero-slide-image{animation:pc-hero-image-in .75s cubic-bezier(.2,.7,.2,1) both}
