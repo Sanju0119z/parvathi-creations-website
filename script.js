@@ -98,6 +98,7 @@
   let loading = false;
   let heroSlideIndex = 0;
   let heroSlideTimer = null;
+  let skeletonHandoffTimer = null;
   let heroSlides = [];
   const el = {};
 
@@ -706,16 +707,35 @@
     render();
   }
 
+  function finishSkeletonHandoff() {
+    const skeletons = [...el.grid.querySelectorAll(".collection-skeleton")];
+    if (skeletonHandoffTimer) window.clearTimeout(skeletonHandoffTimer);
+    if (!skeletons.length) { el.grid.classList.remove("is-refreshing"); return; }
+    window.requestAnimationFrame(() => {
+      skeletons.forEach(node => node.classList.add("is-leaving"));
+      skeletonHandoffTimer = window.setTimeout(() => {
+        skeletons.forEach(node => node.remove());
+        el.grid.classList.remove("is-refreshing");
+        skeletonHandoffTimer = null;
+      }, 320);
+    });
+  }
+
   function render() {
     syncControls();
-    // During a refresh, keep the last successful gallery visible until the new data is ready.
-    // This avoids a blank flash and lets the skeleton cards hand off smoothly to fresh cards.
-    if (state.status !== "loading" || !el.grid.querySelector(".collection-card")) {
-      el.grid.replaceChildren();
-      el.grid.classList.remove("is-refreshing");
+    // Keep placeholders in place until the replacement cards have rendered.
+    if (state.status === "loading") {
+      const hasCards = !!el.grid.querySelector(".collection-card");
+      if (hasCards) {
+        el.grid.querySelectorAll(".collection-skeleton").forEach(node => node.remove());
+        el.grid.classList.add("is-refreshing");
+      } else {
+        el.grid.querySelectorAll(".collection-card").forEach(node => node.remove());
+        el.grid.classList.remove("is-refreshing");
+      }
     } else {
-      el.grid.querySelectorAll(".collection-skeleton").forEach(node => node.remove());
-      el.grid.classList.add("is-refreshing");
+      el.grid.querySelectorAll(".collection-card").forEach(node => node.remove());
+      el.grid.classList.toggle("is-refreshing", !!el.grid.querySelector(".collection-skeleton"));
     }
     if (el.saved && el.recent) {
       const lang = pcCurrentLanguage();
@@ -744,8 +764,8 @@
       el.grid.append(skeletons);
       return;
     }
-    if (state.status === "error") { setStatus("error", TEXT.errorTitle, TEXT.errorHelp, TEXT.retry, loadDesigns); el.count.textContent = ""; return; }
-    if (!state.designs.length) { setStatus("empty", TEXT.emptyTitle, TEXT.emptyHelp); el.count.textContent = ""; return; }
+    if (state.status === "error") { setStatus("error", TEXT.errorTitle, TEXT.errorHelp, TEXT.retry, loadDesigns); el.count.textContent = ""; finishSkeletonHandoff(); return; }
+    if (!state.designs.length) { setStatus("empty", TEXT.emptyTitle, TEXT.emptyHelp); el.count.textContent = ""; finishSkeletonHandoff(); return; }
     if (state.offlineFallback) {
       setStatus("error", TEXT.errorTitle, TEXT.errorHelp + (pcCurrentLanguage() === "te" ? " ఆన్‌లైన్ గ్యాలరీ మళ్లీ కనెక్ట్ అయ్యే వరకు నమూనా ఫోటో చూపిస్తున్నాం." : pcCurrentLanguage() === "hi" ? " ऑनलाइन गैलरी दोबारा जुड़ने तक एक नमूना फ़ोटो दिखाई जा रही है।" : " Showing a local sample photo until the online gallery reconnects."), TEXT.retry, loadDesigns);
     } else {
@@ -758,6 +778,7 @@
       setStatus("empty", lang === "te" ? "ఇంకా సేవ్ చేసిన డిజైన్లు లేవు." : lang === "hi" ? "अभी कोई डिज़ाइन सेव नहीं है।" : "No saved designs yet.",
         lang === "te" ? "మీకు నచ్చిన డిజైన్‌లోని హృదయ గుర్తును నొక్కితే ఇక్కడ కనిపిస్తుంది." : lang === "hi" ? "किसी डिज़ाइन पर दिल के निशान को दबाएँ, वह यहाँ दिखाई देगा।" : "Tap the heart on any design to save it here.",
         lang === "te" ? "అన్ని డిజైన్లు చూడండి" : lang === "hi" ? "सभी डिज़ाइन देखें" : "Browse all designs", () => { state.view = "all"; render(); });
+      finishSkeletonHandoff();
       return;
     }
     if (!list.length && state.view === "recent") {
@@ -765,13 +786,16 @@
       setStatus("empty", lang === "te" ? "ఇటీవల చూసిన డిజైన్లు ఇంకా లేవు." : lang === "hi" ? "अभी हाल ही में देखे गए डिज़ाइन नहीं हैं।" : "No recently viewed designs yet.",
         lang === "te" ? "ఏదైనా డిజైన్‌ను తెరిస్తే అది ఇక్కడ కనిపిస్తుంది." : lang === "hi" ? "किसी डिज़ाइन को खोलें, वह यहाँ दिखाई देगा।" : "Open a design to see it listed here.",
         lang === "te" ? "అన్ని డిజైన్లు చూడండి" : lang === "hi" ? "सभी डिज़ाइन देखें" : "Browse all designs", () => { state.view = "all"; render(); });
+      finishSkeletonHandoff();
       return;
     }
-    if (!list.length) { setStatus("empty", TEXT.noMatchTitle, TEXT.noMatchHelp, TEXT.clearFilters, clearFilters); return; }
+    if (!list.length) { setStatus("empty", TEXT.noMatchTitle, TEXT.noMatchHelp, TEXT.clearFilters, clearFilters); el.grid.querySelectorAll(".collection-skeleton").forEach(node => node.remove()); el.grid.classList.remove("is-refreshing"); return; }
     setStatus(null);
     const frag = document.createDocumentFragment();
     list.forEach(d => frag.append(buildCard(d)));
-    el.grid.append(frag);
+    const firstSkeleton = el.grid.querySelector(".collection-skeleton");
+    el.grid.insertBefore(frag, firstSkeleton || null);
+    finishSkeletonHandoff();
   }
 
 
