@@ -753,7 +753,9 @@
       setStatus("loading", TEXT.loading);
       el.count.textContent = "";
       const skeletons = document.createDocumentFragment();
-      const skeletonCount = el.grid.querySelector(".collection-card") ? 3 : 6;
+      const targetSkeletonCount = el.grid.querySelector(".collection-card") ? 3 : 6;
+      const existingSkeletonCount = el.grid.querySelectorAll(".collection-skeleton").length;
+      const skeletonCount = Math.max(0, targetSkeletonCount - existingSkeletonCount);
       for (let i = 0; i < skeletonCount; i++) {
         const card = document.createElement("div");
         card.className = "collection-skeleton";
