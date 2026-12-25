@@ -766,8 +766,11 @@
       }
       const skeletons = document.createDocumentFragment();
       const targetSkeletonCount = cachedList.length ? 3 : 6;
-      const existingSkeletonCount = el.grid.querySelectorAll(".collection-skeleton").length;
+      const existingSkeletons = [...el.grid.querySelectorAll(".collection-skeleton")];
+      existingSkeletons.slice(targetSkeletonCount).forEach(node => node.remove());
+      const existingSkeletonCount = Math.min(existingSkeletons.length, targetSkeletonCount);
       const skeletonCount = Math.max(0, targetSkeletonCount - existingSkeletonCount);
+      if (cachedList.length) el.grid.classList.add("is-refreshing");
       for (let i = 0; i < skeletonCount; i++) {
         const card = document.createElement("div");
         card.className = "collection-skeleton";
