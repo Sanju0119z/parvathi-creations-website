@@ -379,3 +379,64 @@ button,a,.button,.header-cta,.footer-map-directions{-webkit-tap-highlight-color:
  .hero-slider.is-transitioning .hero-slide-image,.hero-slider.is-transitioning .hero-slide-caption{animation:none}
 }
 
+
+
+/* 2026-12-25: refined gallery interactions and graceful hero fallback */
+.hero-slider[hidden]+.hero-copy{
+  grid-column:1 / -1;
+  max-width:760px;
+  width:100%;
+  margin-inline:auto;
+}
+.gallery-filters .filter-btn{
+  transition:background .24s ease,color .24s ease,border-color .24s ease,transform .24s ease,box-shadow .24s ease;
+}
+.gallery-filters .filter-btn:active,
+.gallery-tools .filter-btn:active,
+.design-action:active{
+  transform:scale(.96);
+}
+.gallery-search{
+  transition:border-color .22s ease,box-shadow .22s ease,background .22s ease;
+}
+.gallery-search:focus{
+  border-color:var(--gold);
+  box-shadow:0 0 0 3px rgba(189,153,91,.14);
+  background:#fff;
+}
+.collection-card{
+  transform:translateZ(0);
+  transition:transform .28s cubic-bezier(.2,.7,.2,1),box-shadow .28s ease;
+}
+.collection-card .design-image-trigger img{
+  transition:transform .55s cubic-bezier(.2,.7,.2,1),filter .35s ease;
+}
+@media(hover:hover) and (pointer:fine){
+  .collection-card:hover{
+    transform:translateY(-5px);
+    box-shadow:0 14px 32px rgba(57,9,20,.09);
+  }
+  .collection-card:hover .design-image-trigger img{
+    transform:scale(1.035);
+    filter:saturate(1.04);
+  }
+  .gallery-filters .filter-btn:hover{
+    transform:translateY(-2px);
+    box-shadow:0 5px 14px rgba(57,9,20,.08);
+  }
+  .button-dark:hover,.button-light:hover,.header-cta:hover{
+    box-shadow:0 8px 22px rgba(57,9,20,.15);
+  }
+}
+.button-dark,.button-light,.header-cta{
+  transition:transform .22s ease,background .22s ease,color .22s ease,box-shadow .22s ease;
+}
+@media(prefers-reduced-motion:reduce){
+  .gallery-filters .filter-btn,.gallery-search,.collection-card,
+  .collection-card .design-image-trigger img,.button-dark,.button-light,.header-cta{
+    transition:none!important;
+  }
+  .collection-card:hover,.gallery-filters .filter-btn:hover,
+  .gallery-filters .filter-btn:active,.gallery-tools .filter-btn:active,
+  .design-action:active{transform:none!important;box-shadow:none!important}
+}
