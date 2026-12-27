@@ -108,11 +108,11 @@ test("uploaded design names and descriptions translate after switching language"
 test("featured hero slider responds to next and previous controls", async ({ page }) => {
   await openStaging(page);
   await expect(page.locator("#heroSlideNext")).toBeVisible();
-  await expect(page.locator("#heroSlideCount")).toContainText("1 / 2");
+  await expect(page.locator("#heroSlideCount")).toContainText("01 / 02");
   await page.locator("#heroSlideNext").click();
-  await expect(page.locator("#heroSlideCount")).toContainText("2 / 2");
+  await expect(page.locator("#heroSlideCount")).toContainText("02 / 02");
   await page.locator("#heroSlidePrev").click();
-  await expect(page.locator("#heroSlideCount")).toContainText("1 / 2");
+  await expect(page.locator("#heroSlideCount")).toContainText("01 / 02");
 });
 
 test("small mobile and tablet widths do not cause page-level horizontal overflow", async ({ page }) => {
