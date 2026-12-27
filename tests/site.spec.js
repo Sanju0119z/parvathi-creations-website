@@ -15,6 +15,19 @@ const mockRows = [
     created_at: "2026-12-27T10:00:00.000Z"
   },
   {
+    id: "ci-design-xss",
+    name: "<img src=x onerror=window.__pcXssExecuted=true>",
+    category: "Custom Designs",
+    description: "<svg onload=window.__pcXssExecuted=true>untrusted description</svg>",
+    design_code: "XSS-TEST",
+    price: null,
+    image_url: "http://127.0.0.1:4173/tests/fixtures/mock-design.svg",
+    image_urls: ["http://127.0.0.1:4173/tests/fixtures/mock-design.svg"],
+    featured: "false",
+    hidden: false,
+    created_at: "2026-12-25T10:00:00.000Z"
+  },
+  {
     id: "ci-design-2",
     name: "Scallop Sweetheart Maggam Work",
     category: "Maggam Work",
@@ -103,6 +116,21 @@ test("uploaded design names and descriptions translate after switching language"
   await page.locator(".design-image-trigger").first().click();
   await page.locator(".pc-photo-viewer-details").click();
   await expect(page.locator(".design-details-description")).toContainText("आगे की नेकलाइन");
+});
+
+test("untrusted design text is rendered as text, not executable HTML", async ({ page }) => {
+  await page.addInitScript(() => { window.__pcXssExecuted = false; });
+  await openStaging(page);
+  const maliciousCard = page.locator(".collection-card").filter({ hasText: "onerror=window.__pcXssExecuted=true" });
+  await expect(maliciousCard).toHaveCount(1);
+  await expect(maliciousCard.locator("img[src='x']")).toHaveCount(0);
+  await expect(page.locator("svg[onload]")).toHaveCount(0);
+  expect(await page.evaluate(() => window.__pcXssExecuted)).toBe(false);
+  await maliciousCard.locator(".design-image-trigger").click();
+  await page.locator(".pc-photo-viewer-details").click();
+  await expect(page.locator(".design-details-description")).toContainText("<svg onload=");
+  await expect(page.locator(".design-details-dialog svg")).toHaveCount(0);
+  expect(await page.evaluate(() => window.__pcXssExecuted)).toBe(false);
 });
 
 test("featured hero slider responds to next and previous controls", async ({ page }) => {
