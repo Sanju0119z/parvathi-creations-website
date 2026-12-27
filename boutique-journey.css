@@ -1,0 +1,27 @@
+/* Boutique story interactions inspired by the supplied motion-design reference.
+   Keep motion restrained, touch-friendly and respectful of reduced-motion settings. */
+.boutique-journey{position:relative;overflow:hidden;padding:clamp(58px,8vw,104px) 6.3%;background:#21151a;color:#fff}
+.boutique-journey:before{content:"";position:absolute;inset:0;background-image:linear-gradient(rgba(215,184,120,.055) 1px,transparent 1px),linear-gradient(90deg,rgba(215,184,120,.055) 1px,transparent 1px);background-size:34px 34px;mask-image:linear-gradient(90deg,transparent,#000 18%,#000 82%,transparent);pointer-events:none}
+.boutique-journey-inner{position:relative;max-width:1200px;margin:auto}
+.boutique-journey .eyebrow{color:#d7b878}
+.boutique-journey-heading{display:grid;grid-template-columns:1.1fr .9fr;gap:34px;align-items:end;margin:20px 0 42px}
+.boutique-journey-heading h2{font:500 clamp(36px,5vw,62px)/1.08 var(--serif);margin:0;color:#fff}
+.boutique-journey-heading h2 em{color:#d7b878}
+.boutique-journey-heading p{max-width:440px;margin:0 0 5px;color:#d7cbd0;font-size:13px;line-height:1.9}
+.journey-steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;counter-reset:journey}
+.journey-step{position:relative;min-height:220px;padding:25px 23px 24px;border:1px solid rgba(215,184,120,.28);background:linear-gradient(145deg,rgba(255,255,255,.075),rgba(255,255,255,.018));border-radius:4px;overflow:hidden;transform:translateY(18px);opacity:0;transition:transform .65s ease,opacity .65s ease,border-color .25s,background .25s}
+.journey-step.is-visible{transform:translateY(0);opacity:1}
+.journey-step:hover,.journey-step:focus-within{border-color:#d7b878;background:linear-gradient(145deg,rgba(215,184,120,.15),rgba(255,255,255,.035))}
+.journey-step-number{display:flex;align-items:center;justify-content:space-between;color:#d7b878;font-size:11px;letter-spacing:2px}
+.journey-step-icon{display:grid;place-items:center;width:42px;height:42px;margin:22px 0 17px;border:1px solid rgba(215,184,120,.55);border-radius:50%;color:#e4c98f;font-size:19px}
+.journey-step h3{margin:0 0 9px;font:500 22px/1.2 var(--serif);color:#fff}
+.journey-step p{margin:0;color:#d7cbd0;font-size:12px;line-height:1.8}
+.journey-step:after{content:"";position:absolute;width:110px;height:110px;right:-54px;bottom:-62px;border:1px solid rgba(215,184,120,.18);border-radius:50%;box-shadow:0 0 0 12px rgba(215,184,120,.035),0 0 0 24px rgba(215,184,120,.025);pointer-events:none}
+.journey-footer{display:flex;justify-content:space-between;align-items:center;gap:20px;margin-top:25px;padding-top:20px;border-top:1px solid rgba(215,184,120,.22)}
+.journey-footer p{margin:0;color:#d7cbd0;font-size:11px;line-height:1.7}
+.journey-footer strong{display:block;color:#e4c98f;font:500 20px var(--serif)}
+.journey-footer .button{white-space:nowrap}
+.journey-cursor{position:absolute;z-index:2;top:0;left:0;width:18px;height:18px;border:1px solid #d7b878;border-radius:50%;pointer-events:none;opacity:0;transform:translate(-50%,-50%);transition:opacity .2s;box-shadow:0 0 0 6px rgba(215,184,120,.09)}
+@media(hover:hover) and (pointer:fine){.boutique-journey:hover .journey-cursor{opacity:.8}}
+@media(max-width:760px){.boutique-journey{padding:55px 5%}.boutique-journey-heading{grid-template-columns:1fr;gap:14px;margin-bottom:28px}.journey-steps{grid-template-columns:1fr;gap:11px}.journey-step{min-height:0;padding:20px}.journey-step-icon{margin:15px 0 12px}.journey-footer{align-items:flex-start;flex-direction:column}.journey-footer .button{width:100%;justify-content:center}}
+@media(prefers-reduced-motion:reduce){.journey-step{opacity:1;transform:none;transition:none}.journey-cursor{display:none}}
