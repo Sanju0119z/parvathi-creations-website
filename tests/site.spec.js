@@ -98,7 +98,10 @@ test("uploaded design names and descriptions translate after switching language"
   await page.locator(".pc-photo-viewer-details").click();
   await expect(page.locator(".design-details-dialog")).toBeVisible();
   await expect(page.locator(".design-details-description")).toContainText("ముందు మెడ డిజైన్");
+  await page.locator(".design-details-close").click();
   await page.locator("#languageSelect").selectOption("hi");
+  await page.locator(".design-image-trigger").first().click();
+  await page.locator(".pc-photo-viewer-details").click();
   await expect(page.locator(".design-details-description")).toContainText("आगे की नेकलाइन");
 });
 
