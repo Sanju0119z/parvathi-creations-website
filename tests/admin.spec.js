@@ -20,7 +20,7 @@ async function loginAsOwner(page) {
   await expect(page.locator("#designTableBody tr")).toHaveCount(1);
 }
 function tinyPng(name) {
-  const base64="iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADUlEQVR4nGP4z8AAAAMBAQDJ/pLvAAAAAElFTkSuQmCC";
+  const base64="iVBORw0KGgoAAAANSUhEUgAAAAIAAAACCAYAAABytg0kAAAAEUlEQVR4nGNoUrb5D8IMMAYAQHIHgVWUJP8AAAAASUVORK5CYII=";
   return {name,mimeType:"image/png",buffer:Buffer.from(base64,"base64")};
 }
 
