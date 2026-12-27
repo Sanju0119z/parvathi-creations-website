@@ -1,0 +1,110 @@
+name: Site quality gate
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  schedule:
+    - cron: "17 */6 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: site-quality-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  staging-tests:
+    name: staging-quality-gate
+    if: github.event_name != 'schedule'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check out proposed version
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Cache npm packages
+        uses: actions/cache@v4
+        with:
+          path: ~/.npm
+          key: ${{ runner.os }}-npm-site-tests-${{ hashFiles('**/package.json') }}
+          restore-keys: |
+            ${{ runner.os }}-npm-site-tests-
+
+      - name: Install test tools
+        run: npm install --no-save @playwright/test http-server
+
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+
+      - name: Check JavaScript syntax
+        run: |
+          node --check script.js
+          node --check categories.js
+
+      - name: Start isolated staging web server
+        run: |
+          npx http-server . -p 4173 -c-1 --silent > /tmp/parvathi-staging.log 2>&1 &
+          for attempt in $(seq 1 30); do
+            if curl --fail --silent http://127.0.0.1:4173/ > /dev/null; then
+              echo "Staging server is ready"
+              exit 0
+            fi
+            sleep 1
+          done
+          cat /tmp/parvathi-staging.log
+          exit 1
+
+      - name: Run browser, language and responsive tests
+        run: npx playwright test
+
+      - name: Upload test report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: parvathi-playwright-report
+          path: |
+            playwright-report/
+            test-results/
+          if-no-files-found: ignore
+          retention-days: 14
+
+  production-smoke-monitor:
+    name: production-availability-monitor
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check live site availability and response time
+        id: live
+        run: |
+          set -euo pipefail
+          metrics=$(curl --location --silent --show-error --fail \
+            --retry 3 --retry-delay 5 --retry-all-errors \
+            --output /dev/null \
+            --write-out 'http_code=%{http_code}\ntime_total=%{time_total}\nsize_download=%{size_download}\n' \
+            'https://sanju0119z.github.io/parvathi-creations-website/')
+          echo "$metrics" | tee -a "$GITHUB_STEP_SUMMARY"
+          response_time=$(echo "$metrics" | awk -F= '/time_total/{print $2}')
+          awk -v t="$response_time" 'BEGIN { if (t > 5) exit 1 }' || {
+            echo "Live homepage took longer than 5 seconds." | tee -a "$GITHUB_STEP_SUMMARY"
+            exit 1
+          }
+
+      - name: Check critical public assets
+        run: |
+          set -euo pipefail
+          for asset in style.css script.js categories.js; do
+            status=$(curl --location --silent --show-error --output /dev/null --write-out '%{http_code}' \
+              "https://sanju0119z.github.io/parvathi-creations-website/$asset")
+            echo "$asset: HTTP $status" | tee -a "$GITHUB_STEP_SUMMARY"
+            test "$status" = "200"
+          done
