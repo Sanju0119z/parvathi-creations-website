@@ -10,7 +10,7 @@
 
     <title>Parvathi Creations - Admin</title>
 
-    <link rel="stylesheet" href="style.css?v=20261227-2">
+    <link rel="stylesheet" href="style.css?v=20261227-4">
 
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js" onerror="this.onerror=null;this.src='https://unpkg.com/@supabase/supabase-js@2.119.2/dist/umd/supabase.js'"></script>
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/cropperjs@1.6.2/dist/cropper.min.css" onerror="this.onerror=null;this.href='https://unpkg.com/cropperjs@1.6.2/dist/cropper.min.css'">
@@ -2319,9 +2319,37 @@
                 ctx.fillText(watermarkText, canvas.width - margin - padX, boxY + boxHeight / 2);
                 ctx.restore();
 
-                const blob = await new Promise((resolve, reject) => {
-                    canvas.toBlob(result => result ? resolve(result) : reject(new Error("Could not prepare " + file.name + " for upload.")), "image/jpeg", 0.90);
+                const encodeJpeg = quality => new Promise((resolve, reject) => {
+                    canvas.toBlob(
+                        result => result ? resolve(result) : reject(new Error("Could not prepare " + file.name + " for upload.")),
+                        "image/jpeg",
+                        quality
+                    );
                 });
+                const maxUploadBytes = 8 * 1024 * 1024; // Must match the Supabase design-images bucket limit.
+                let blob = null;
+                for (const quality of [0.86, 0.78, 0.70, 0.62]) {
+                    blob = await encodeJpeg(quality);
+                    if (blob.size <= maxUploadBytes) break;
+                }
+                if (blob && blob.size > maxUploadBytes) {
+                    const reducedCanvas = document.createElement("canvas");
+                    reducedCanvas.width = Math.max(1, Math.round(canvas.width * 0.8));
+                    reducedCanvas.height = Math.max(1, Math.round(canvas.height * 0.8));
+                    const reducedContext = reducedCanvas.getContext("2d");
+                    if (!reducedContext) throw new Error("Your browser could not optimize this photo.");
+                    reducedContext.drawImage(canvas, 0, 0, reducedCanvas.width, reducedCanvas.height);
+                    blob = await new Promise((resolve, reject) => {
+                        reducedCanvas.toBlob(
+                            result => result ? resolve(result) : reject(new Error("Could not optimize " + file.name + " for upload.")),
+                            "image/jpeg",
+                            0.68
+                        );
+                    });
+                }
+                if (!blob || blob.size > maxUploadBytes) {
+                    throw new Error(file.name + " is still larger than the 8 MB upload limit after optimization. Choose a smaller photo.");
+                }
                 const baseName = (file.name || "design-photo").replace(/\.[^.]+$/, "").replace(/[^a-z0-9_-]+/gi, "-");
                 return new File([blob], baseName + ".jpg", { type: "image/jpeg", lastModified: Date.now() });
             } finally {
