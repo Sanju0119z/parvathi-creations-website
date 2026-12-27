@@ -15,6 +15,19 @@ const mockRows = [
     created_at: "2026-12-27T10:00:00.000Z"
   },
   {
+    id: "ci-design-2",
+    name: "Scallop Sweetheart Maggam Work",
+    category: "Maggam Work",
+    description: "• Front Neckline: Scalloped Queen Anne Neckline with a Sweetheart Center Dip • Back Neckline: Deep U-Neck with a Subtle Sweetheart Point • Sleeves: Elbow-Length Sleeves with Woven Zari Border & Heavy Floral Aari Embroidery • Blouse Cut: Princess-Cut Padded Saree Blouse • Work Style: Handcrafted Zardosi, Pearl, Cutdana (Glass Bead), and Sequins Maggam Work on Deep Plum Silk",
+    design_code: "MW-02",
+    price: null,
+    image_url: "http://127.0.0.1:4173/tests/fixtures/mock-design.svg",
+    image_urls: ["http://127.0.0.1:4173/tests/fixtures/mock-design.svg"],
+    featured: "true",
+    hidden: false,
+    created_at: "2026-12-26T10:00:00.000Z"
+  },
+  {
     id: "ci-design-xss",
     name: "<img src=x onerror=window.__pcXssExecuted=true>",
     category: "Custom Designs",
@@ -27,19 +40,6 @@ const mockRows = [
     hidden: false,
     created_at: "2026-12-25T10:00:00.000Z"
   },
-  {
-    id: "ci-design-2",
-    name: "Scallop Sweetheart Maggam Work",
-    category: "Maggam Work",
-    description: "• Front Neckline: Scalloped Queen Anne Neckline with a Sweetheart Center Dip • Back Neckline: Deep U-Neck with a Subtle Sweetheart Point • Sleeves: Elbow-Length Sleeves with Woven Zari Border & Heavy Floral Aari Embroidery • Blouse Cut: Princess-Cut Padded Saree Blouse • Work Style: Handcrafted Zardosi, Pearl, Cutdana (Glass Bead), and Sequins Maggam Work on Deep Plum Silk",
-    design_code: "MW-02",
-    price: null,
-    image_url: "http://127.0.0.1:4173/tests/fixtures/mock-design.svg",
-    image_urls: ["http://127.0.0.1:4173/tests/fixtures/mock-design.svg"],
-    featured: "true",
-    hidden: false,
-    created_at: "2026-12-26T10:00:00.000Z"
-  }
 ];
 
 const mockSupabaseSdk = `
