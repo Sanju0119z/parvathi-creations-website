@@ -1,0 +1,19 @@
+.atelier-3d{position:relative;isolation:isolate;display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);align-items:center;gap:4%;overflow:hidden;padding:clamp(58px,8vw,112px) 8%;background:radial-gradient(ellipse at 76% 48%,rgba(139,68,70,.42),transparent 42%),linear-gradient(115deg,#2b1018 0%,#4a1726 52%,#271019 100%);color:#fffaf1}
+.atelier-3d:before,.atelier-3d:after{content:"";position:absolute;z-index:-1;border:1px solid rgba(220,185,125,.14);border-radius:50%;pointer-events:none}
+.atelier-3d:before{width:65vw;height:65vw;right:-22vw;top:-38vw}
+.atelier-3d:after{width:48vw;height:48vw;right:-12vw;bottom:-36vw}
+.atelier-3d-copy{position:relative;z-index:2;max-width:490px}
+.atelier-kicker{margin:0 0 20px;color:#e0c28c;font-size:10px;letter-spacing:2.6px;font-weight:600}
+.atelier-3d-copy h2{margin:0;color:#fffaf1;font:400 clamp(40px,5vw,68px)/1.12 var(--serif);letter-spacing:-1.3px}
+.atelier-3d-copy h2 em{color:#e5c58d;font-style:italic}
+.atelier-3d-copy>p:not(.atelier-kicker){max-width:370px;margin:22px 0 27px;color:rgba(255,250,241,.76);font-size:13px;line-height:1.95}
+.atelier-link{display:inline-flex;align-items:center;gap:28px;padding:13px 0;border-bottom:1px solid rgba(229,197,141,.65);color:#f2d9ac;text-decoration:none;font-size:12px;letter-spacing:.02em}
+.atelier-link span:last-child{font-size:17px;transition:transform .2s}.atelier-link:hover span:last-child{transform:translate(3px,-3px)}
+.atelier-3d-visual{position:relative;min-width:0;height:clamp(330px,42vw,540px);border:1px solid rgba(229,197,141,.2);border-radius:50%;background:radial-gradient(circle at 50% 50%,rgba(255,226,177,.075),rgba(255,255,255,0) 62%);overflow:hidden;touch-action:pan-y}
+.atelier-3d-visual canvas{display:block;width:100%;height:100%;outline:none}
+.atelier-3d-caption,.atelier-3d-hint{position:absolute;left:0;right:0;text-align:center;pointer-events:none}
+.atelier-3d-caption{bottom:26px;color:rgba(239,216,174,.72);font-size:8px;letter-spacing:2.3px}
+.atelier-3d-hint{top:22px;color:rgba(255,250,241,.54);font-size:9px;letter-spacing:.8px}
+.atelier-3d-fallback{background:radial-gradient(circle at 50% 50%,rgba(220,185,125,.24),transparent 55%)}
+@media(max-width:760px){.atelier-3d{grid-template-columns:1fr;gap:24px;padding:58px 7% 52px}.atelier-3d-copy{max-width:600px}.atelier-3d-copy h2{font-size:clamp(39px,10vw,56px)}.atelier-3d-visual{height:min(92vw,390px);width:min(100%,470px);justify-self:center}.atelier-3d-caption{bottom:18px}.atelier-3d-hint{top:16px}}
+@media(prefers-reduced-motion:reduce){.atelier-link span:last-child{transition:none}}
