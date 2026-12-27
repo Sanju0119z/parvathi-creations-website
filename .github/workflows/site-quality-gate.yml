@@ -1,0 +1,114 @@
+name: Site quality gate
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pull-requests: write
+
+concurrency:
+  group: site-quality-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  staging-tests:
+    name: staging-quality-gate
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Check out proposed version
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Check JavaScript syntax, including inline admin code
+        run: |
+          node --check script.js
+          node --check language.js
+          node --check categories.js
+          node scripts/check-inline-js.cjs
+
+      - name: Install browser test tools
+        run: npm install --no-save --package-lock=false @playwright/test http-server
+
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+
+      - name: Start isolated staging server
+        run: |
+          npx http-server . -p 4173 -c-1 --silent > /tmp/parvathi-staging.log 2>&1 &
+          for attempt in $(seq 1 30); do
+            if curl --fail --silent http://127.0.0.1:4173/ > /dev/null; then
+              echo "Staging server is ready"
+              exit 0
+            fi
+            sleep 1
+          done
+          cat /tmp/parvathi-staging.log
+          exit 1
+
+      - name: Run customer-flow and responsive browser tests
+        run: npx playwright test --reporter=json > test-results.json
+
+      - name: Add browser-test failure details to the pull request
+        if: failure() && github.event_name == 'pull_request'
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const fs = require("fs");
+            if (!fs.existsSync("test-results.json")) return;
+            let report;
+            try { report = JSON.parse(fs.readFileSync("test-results.json", "utf8")); }
+            catch (error) {
+              core.warning("Could not parse Playwright JSON report: " + error.message);
+              return;
+            }
+            const failures = [];
+            function walk(suites) {
+              for (const suite of suites || []) {
+                for (const spec of suite.specs || []) {
+                  for (const test of spec.tests || []) {
+                    for (const result of test.results || []) {
+                      if (result.status !== "passed") {
+                        const errors = (result.errors || []).map(item => item.message || item.stack || "Unknown test failure").join("\\n");
+                        failures.push("- **" + spec.title + "** (" + (test.projectName || "browser") + "): " + (errors || result.status));
+                      }
+                    }
+                  }
+                }
+                walk(suite.suites);
+              }
+            }
+            walk(report.suites);
+            const marker = "<!-- parvathi-site-quality-gate -->";
+            const body = marker + "\\n## Website browser-test failures\\n\\n" +
+              (failures.length ? failures.slice(0, 12).join("\\n") : "Playwright failed before individual test results were recorded.") +
+              "\\n\\nRun: " + context.serverUrl + "/" + context.repo.owner + "/" + context.repo.repo + "/actions/runs/" + context.runId;
+            const comments = await github.rest.issues.listComments({
+              owner: context.repo.owner, repo: context.repo.repo, issue_number: context.issue.number
+            });
+            const existing = comments.data.find(comment => comment.user.type === "Bot" && comment.body.includes(marker));
+            if (existing) {
+              await github.rest.issues.updateComment({ owner: context.repo.owner, repo: context.repo.repo, comment_id: existing.id, body });
+            } else {
+              await github.rest.issues.createComment({ owner: context.repo.owner, repo: context.repo.repo, issue_number: context.issue.number, body });
+            }
+
+      - name: Upload Playwright report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: parvathi-playwright-report
+          path: |
+            playwright-report/
+            test-results/
+          if-no-files-found: ignore
+          retention-days: 14

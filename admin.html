@@ -10,7 +10,7 @@
 
     <title>Parvathi Creations - Admin</title>
 
-    <link rel="stylesheet" href="style.css?v=20261226-3">
+    <link rel="stylesheet" href="style.css?v=20261227-2">
 
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js" onerror="this.onerror=null;this.src='https://unpkg.com/@supabase/supabase-js@2.119.2/dist/umd/supabase.js'"></script>
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/cropperjs@1.6.2/dist/cropper.min.css" onerror="this.onerror=null;this.href='https://unpkg.com/cropperjs@1.6.2/dist/cropper.min.css'">
@@ -1624,10 +1624,13 @@
         };
 
         function closePhotoEditor() {
+            photoEditorImage.onload = null;
+            photoEditorImage.onerror = null;
             photoEditorBackdrop.classList.remove("open");
             if (photoCropper) { photoCropper.destroy(); photoCropper = null; }
             if (photoEditorObjectUrl) { URL.revokeObjectURL(photoEditorObjectUrl); photoEditorObjectUrl = null; }
             activeEditorIndex = -1;
+            document.getElementById("photoEditorApply").disabled = false;
         }
 
         function openPhotoEditor(index) {
@@ -1639,16 +1642,30 @@
             closePhotoEditor();
             activeEditorIndex = index;
             photoEditorObjectUrl = URL.createObjectURL(selectedDesignFiles[index]);
+            const applyButton = document.getElementById("photoEditorApply");
+            applyButton.disabled = true;
             photoEditorImage.style.filter = "none";
             photoEditorImage.onload = () => {
-                photoCropper = new Cropper(photoEditorImage, {
-                    viewMode: 1, dragMode: "move", autoCropArea: 0.9, responsive: true,
-                    background: false, movable: true, zoomable: true, rotatable: true, scalable: false
-                });
+                try {
+                    photoCropper = new Cropper(photoEditorImage, {
+                        viewMode: 1, dragMode: "move", autoCropArea: 0.9, responsive: true,
+                        background: false, movable: true, zoomable: true, rotatable: true, scalable: false
+                    });
+                    applyButton.disabled = false;
+                } catch (error) {
+                    console.error("Photo editor initialization failed:", error);
+                    showMessage(adminMessage, "The photo editor could not open this image. Please try another photo.", "error");
+                    closePhotoEditor();
+                }
+            };
+            photoEditorImage.onerror = () => {
+                showMessage(adminMessage, "This photo could not be loaded for editing. Please choose it again.", "error");
+                closePhotoEditor();
             };
             photoEditorImage.src = photoEditorObjectUrl;
             photoAspect.value = "free";
             photoFilter.value = "none";
+            photoEditorBackdrop.style.setProperty("--active-photo-filter", "none");
             photoEditorBackdrop.classList.add("open");
         }
 
@@ -2194,7 +2211,7 @@
                 checkbox.addEventListener("change", async () => {
                     const next = checkbox.checked; checkbox.disabled = true;
                     try {
-                        const { error } = await supabaseClient.from("designs").update({ featured: next }).eq("id", design.id);
+                        const { error } = await supabaseClient.from("designs").update({ featured: String(next) }).eq("id", design.id);
                         if (error) throw error;
                         design.featured = next;
                         showMessage(adminMessage, next ? "Added to the homepage slideshow." : "Removed from the homepage slideshow.", "success");
@@ -2294,7 +2311,8 @@
                 ctx.globalAlpha = 0.58;
                 ctx.fillStyle = "#3b1828";
                 ctx.beginPath();
-                ctx.roundRect(boxX, boxY, boxWidth, boxHeight, radius);
+                if (typeof ctx.roundRect === "function") ctx.roundRect(boxX, boxY, boxWidth, boxHeight, radius);
+                else ctx.rect(boxX, boxY, boxWidth, boxHeight);
                 ctx.fill();
                 ctx.globalAlpha = 0.92;
                 ctx.fillStyle = "#ffffff";
@@ -2339,7 +2357,7 @@
                     category: "Festival Banner",
                     description: "Seasonal homepage greeting",
                     image_url: publicData.publicUrl,
-                    featured: featured
+                    featured: String(featured)
                 }]);
                 if (insertError) {
                     await supabaseClient.storage.from("design-images").remove([filePath]);
@@ -2512,7 +2530,7 @@
                                     priceValue
                                 ),
 
-                        featured: featured
+                        featured: String(featured)
 
                     };
 
