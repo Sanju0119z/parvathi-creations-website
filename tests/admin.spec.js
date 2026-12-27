@@ -72,7 +72,7 @@ test("photo editor opens, applies crop and filter, and retains edited selection"
   await page.locator("#designImage").setInputFiles(tinyPng("editor-test.png"));
   await page.locator("#multiImagePreview .multi-image-item button").filter({hasText:"Edit, Crop & Filter"}).click();
   await expect(page.locator("#photoEditorBackdrop")).toHaveClass(/open/);
-  await expect.poll(()=>page.evaluate(()=>window.__cropperCreated===true)).toBeTruthy();
+  await expect(page.locator(".cropper-container")).toBeVisible();
   await page.locator("#photoAspect").selectOption("1");
   await page.locator("#photoFilter").selectOption("warm");
   await page.locator("#photoRotateRight").click();
