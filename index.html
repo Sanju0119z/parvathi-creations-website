@@ -25,6 +25,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,400;0,500;0,600;1,400;1,500&display=swap" onload="this.onload=null;this.rel='stylesheet'"><noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,400;0,500;0,600;1,400;1,500&display=swap"></noscript>
   <link rel="stylesheet" href="style.css?v=20261227-3">
+  <link rel="stylesheet" href="3d-experience.css?v=1">
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -108,6 +109,20 @@
       </div>
     </section>
 
+    <section class="atelier-3d" id="atelier" aria-labelledby="atelierTitle">
+      <div class="atelier-3d-copy">
+        <p class="atelier-kicker" data-en="THE ART OF INDIAN CRAFT" data-te="భారతీయ కళా నైపుణ్యం" data-hi="भारतीय शिल्प की कला">THE ART OF INDIAN CRAFT</p>
+        <h2 id="atelierTitle" data-en="A little artistry, in every detail." data-te="ప్రతి వివరంలోనూ ఒక కళ." data-hi="हर बारीकी में थोड़ी-सी कला।">A little artistry,<br><em>in every detail.</em></h2>
+        <p data-en="Inspired by traditional embroidery, shaped by patient hands, and made especially for you." data-te="సంప్రదాయ ఎంబ్రాయిడరీ స్ఫూర్తితో, ఓపికగల చేతులతో మీ కోసం ప్రత్యేకంగా." data-hi="पारंपरिक कढ़ाई से प्रेरित, धैर्यवान हाथों से आपके लिए खास तौर पर।">Inspired by traditional embroidery, shaped by patient hands, and made especially for you.</p>
+        <a href="#collection" class="atelier-link"><span data-en="Explore our craftsmanship" data-te="మా కళను చూడండి" data-hi="हमारी कारीगरी देखें">Explore our craftsmanship</span> <span aria-hidden="true">↗</span></a>
+      </div>
+      <div class="atelier-3d-visual">
+        <canvas id="atelierCanvas" aria-label="Interactive three-dimensional gold embroidery ornament"></canvas>
+        <span class="atelier-3d-caption">PARVATHI CREATIONS · EST. WITH LOVE</span>
+        <span class="atelier-3d-hint" data-en="Move your finger to explore" data-te="చూడటానికి మీ వేలిని కదపండి" data-hi="देखने के लिए उंगली घुमाएँ">Move your finger to explore</span>
+      </div>
+    </section>
+
     <section class="collection section-wrap" id="collection">
       <div class="section-topline"><p class="eyebrow" data-en="A LITTLE SOMETHING FOR EVERY OCCASION" data-te="ప్రతి సందర్భానికీ ప్రత్యేకంగా" data-hi="हर अवसर के लिए कुछ खास">A LITTLE SOMETHING FOR EVERY OCCASION</p><p class="section-index" data-en="01 — THE COLLECTION" data-te="01 — కలెక్షన్" data-hi="01 — कलेक्शन">01 — THE COLLECTION</p></div>
       <div class="section-heading-row">
@@ -186,6 +201,7 @@
     <div class="footer-links"><a href="tel:+919550766784">Call us</a><a href="mailto:parvathicreations@gmail.com">Email us</a><a href="https://www.instagram.com/parvathicreations8/" target="_blank" rel="noopener noreferrer" aria-label="Instagram account 1">Instagram ↗</a><a href="https://www.instagram.com/parvathichilakala/" target="_blank" rel="noopener noreferrer" aria-label="Instagram account 2">Instagram ↗</a><a href="https://www.youtube.com/@parvathicreations5726" target="_blank" rel="noopener noreferrer"><span data-en="YouTube" data-te="యూట్యూబ్" data-hi="यूट्यूब">YouTube</span> ↗</a><a href="https://www.facebook.com/share/1J7XmRU8tM/" target="_blank" rel="noopener noreferrer"><span data-en="Facebook" data-te="ఫేస్‌బుక్" data-hi="फ़ेसबुक">Facebook</span> ↗</a></div>
     <small>© <span id="year">2026</span> Parvathi Creations. Made with care.</small>
   </footer>
+  <script type="module" src="3d-experience.js?v=1"></script>
   <script src="language.js?v=20261227-3"></script>
   <script>
     // Load the gallery even when a third-party CDN is slow or unavailable.
